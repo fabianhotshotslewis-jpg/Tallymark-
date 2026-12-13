@@ -1164,7 +1164,7 @@ const isTradeBill=s=>!roomGuess(s)&&stageOf(String(s.name||'').replace(BILLNO,''
 const roomOf=s=>s.room==='none'?'':(s.whole?s.room:(isTradeBill(s)?'':(s.room||roomGuess(s))));
 // the estimate as a whole is a room (e.g. a computer lab job whose bills are by trade): its type comes from the estimate name or scope title
 const estRoomGuess=e=>roomGuess({name:(e.name||'')+' '+((e.scope&&e.scope.title)||'')});
-function wholeRoom(e){const trade=e.sections.filter(s=>isTradeBill(s)&&!/prelim|provisional|contingenc/i.test(s.name));if(!trade.length)return null;
+function wholeRoom(e){const live=s=>(s.items||[]).some(it=>!it.hd&&String(it.desc||'').trim());const trade=e.sections.filter(s=>isTradeBill(s)&&live(s)&&!/prelim|provisional|contingenc/i.test(s.name));if(!trade.length)return null;
  if(e.room===undefined){const set=[...new Set(trade.map(s=>s.room).filter(Boolean))];if(set.length===1&&ROOMT[set[0]])e.room=set[0]}
  const k=e.room==='none'?'':(e.room||estRoomGuess(e));if(!k)return{k:'',trade};
  return{k,trade,sec:{id:'__whole',name:e.name,whole:true,room:k,roomN:e.roomN,roomA:e.roomA,items:trade.flatMap(s=>s.items)}}}
@@ -1183,12 +1183,12 @@ function roomCheck(e,s){const T=ROOMT[roomOf(s)];if(!T)return null;const n=num(s
  return{T,n,a,out,areaMsg}}
 function roomAdd(eid,sid){const e=ESTS[eid];if(!e)return;const W=sid==='__whole'?wholeRoom(e):null;const s=W?W.sec:e.sections.find(x=>x.id===sid);const R=roomCheck(e,s);if(!R)return;let k=0;
  if(W){const put=[];R.out.filter(x=>!x.ok).forEach(x=>{let[d,u,q]=x.line;if(x.want&&x.have>0){q=x.want-x.have;d='Additional: '+d.charAt(0).toLowerCase()+d.slice(1)}const st=reqStage(d);
-   let t=W.trade.find(b=>stageOf(String(b.name).replace(BILLNO,''))===st);if(!t){const nm=(STAGES.find(z=>z[0]===st)||[0,'Additional works'])[1];t={id:uid(),name:nm,items:[]};e.sections.push(t);W.trade.push(t)}
+   let t=W.trade.find(b=>stageOf(String(b.name).replace(BILLNO,''))===st)||e.sections.find(b=>isTradeBill(b)&&stageOf(String(b.name).replace(BILLNO,''))===st);if(!t){const nm=(STAGES.find(z=>z[0]===st)||[0,'Additional works'])[1];t={id:uid(),name:nm,items:[]};e.sections.push(t);W.trade.push(t)}
    t.items.push(newItem({ref:String.fromCharCode(65+(t.items.length%26)),desc:d,unit:u,qty:rnd(num(q)||0,2)}));put.push(t.name);k++});
   saveEst(e);toast(k?`${k} line${k>1?'s':''} added — each to its trade bill (${[...new Set(put)].join(', ')}). Lines with no quantity need measuring; use Auto-price to price them.`:'Nothing missing');render();return}
  R.out.filter(x=>!x.ok).forEach(x=>{let[d,u,q]=x.line;if(x.want&&x.have>0){q=x.want-x.have;d='Additional: '+d.charAt(0).toLowerCase()+d.slice(1)}s.items.push(newItem({ref:String.fromCharCode(65+(s.items.length%26)),desc:d,unit:u,qty:rnd(num(q)||0,2)}));k++});
  saveEst(e);toast(k?`${k} line${k>1?'s':''} added to ${s.name}. Lines with no quantity need measuring; use Auto-price to price them.`:'Nothing missing');render()}
-function roomHTML(e){const W=wholeRoom(e),secs=e.sections.filter(s=>!/prelim|provisional|contingenc/i.test(s.name)&&!(W&&W.trade.includes(s)));
+function roomHTML(e){const W=wholeRoom(e),secs=e.sections.filter(s=>(s.items||[]).some(it=>!it.hd&&String(it.desc||'').trim())&&!/prelim|provisional|contingenc/i.test(s.name)&&!(W&&W.trade.includes(s)));
  const sel=(attrs,cur,guess)=>`<select ${attrs}><option value="" ${!cur?'selected':''}>${guess?`Auto: ${esc(ROOMT[guess].l)}`:'— choose —'}</option>${Object.entries(ROOMT).map(([k,t])=>`<option value="${k}" ${cur===k?'selected':''}>${esc(t.l)}</option>`).join('')}<option value="none" ${cur==='none'?'selected':''}>Not a room (don’t check)</option></select>`;
  let h=`<h2>Rooms in this estimate</h2>`;
  if(W){const T=ROOMT[W.k];h+=`<div class="box"><p class="mut" style="margin:0 0 8px">This estimate’s bills are by trade (${W.trade.length} bills), so the whole estimate is checked as one room and missing items go into the right trade bill.</p>
@@ -2350,7 +2350,7 @@ document.addEventListener('keydown',ev=>{if(!$('#modal').hidden)return;const inF
 let RW;window.addEventListener('resize',()=>{clearTimeout(RW);RW=setTimeout(()=>{if(VIEW==='tk'&&TK.zoom===0)render()},200)});
 
 /* ---------- self-update (hosted copy checks for a newer version) ---------- */
-const APPVER='20261213041541';let UPD=null;
+const APPVER='20261213041922';let UPD=null;
 async function checkUpdate(){if(!STANDALONE||!/^https?:$/.test(location.protocol)||UPD)return;
  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(new RegExp('const APP'+'VER=.([0-9]+).'));
   if(m&&m[1]!==APPVER&&m[1]!=='dev'){UPD=m[1];if(document.hidden){location.replace(location.pathname+'?v='+UPD);return}
