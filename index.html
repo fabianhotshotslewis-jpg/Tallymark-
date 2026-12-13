@@ -350,10 +350,11 @@ function placeLines(e,groups){const r={added:0,merged:0,skipped:0,cont:0,newSecs
  const target=st=>{if(st!==1&&st!==13&&scopeLed(e)){const sc=e.sections.find(x=>x.scope&&!x.alt&&secCover(x).has(Math.floor(st)));if(sc)return sc}return e.sections.find(x=>!x.alt&&secStage(x)===st)||e.sections.find(x=>!x.alt&&stageSet(x.name).includes(st))||make(st)};
  groups.forEach(g=>{let gs=null;if(g.scope&&stageOf(g.heading)!==1&&stageOf(g.heading)!==13){const nm=String(g.heading).replace(BILLNO,'');gs=e.sections.find(x=>!x.alt&&x.scope&&x.name.replace(BILLNO,'').toLowerCase()===nm.toLowerCase());if(!gs){gs={id:uid(),name:nm,items:[],scope:true};const i=e.sections.findIndex(x=>!x.alt&&secStage(x)===13);e.sections.splice(i<0?e.sections.length:i,0,gs);r.newSecs++}}
   else if(g.byHeading){const st=stageOf(g.heading)||12.5;gs=e.sections.find(x=>!x.alt&&x.name.replace(BILLNO,'').toLowerCase()===String(g.heading).replace(BILLNO,'').toLowerCase())||e.sections.find(x=>!x.alt&&secStage(x)===st&&st!==12.5)||make(st,String(g.heading).replace(BILLNO,''))}
-  g.items.forEach(it=>{if(!String(it.desc||'').trim()||it.hd)return;
+  const same=(x,it)=>String(x.desc||'').trim().toLowerCase()===String(it.desc||'').trim().toLowerCase()&&normU(x.unit)===normU(it.unit)&&!!x.hd===!!it.hd;
+  g.items.forEach(it=>{if(!String(it.desc||'').trim())return;if(it.hd){if(gs&&g.scope&&!gs.items.some(x=>same(x,it)))gs.items.push(it);return}
   if(/contingenc/i.test(it.desc)){const amt=num(it.qty)*num(it.rate);if(amt){e.mk.contSum=rnd(num(e.mk.contMode==='sum'?e.mk.contSum:0)+amt,2);e.mk.contMode='sum'}r.cont++;return}
   const ist=gs?0:itemStage(it.desc,g.heading);if(ist===1&&hadPrel){r.skipped++;return}
-  const s=gs||target(ist);const hit=s.items.find(x=>!x.hd&&isDup(x,it));
+  const s=gs||target(ist);const hit=g.scope&&gs?s.items.find(x=>!x.hd&&same(x,it)):s.items.find(x=>!x.hd&&isDup(x,it));
   if(hit){if(!num(hit.qty)&&num(it.qty)){hit.qty=it.qty;hit.note=it.note||hit.note;if(it.mkey)hit.mkey=it.mkey;if(!hit.asm&&!num(hit.rate)&&num(it.rate))hit.rate=it.rate;r.merged++}else r.skipped++;return}
   it.ref=String.fromCharCode(65+(s.items.filter(x=>!x.hd).length%26));s.items.push(it);r.added++})});
  renumber(e);return r}
@@ -572,7 +573,7 @@ function pickFiles(accept){return new Promise(res=>{const i=document.createEleme
       }
 /* ---------- Brief → scope without AI: one heading per building/area named in the brief, every clause turned into work lines ---------- */
 const NUMW={one:1,a:1,an:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20};
-const tidyBrief=t=>String(t||'').replace(/dam+a?ge/gi,'damage').replace(/dmage|damgae/gi,'damage').replace(/takin[a-z]*g/gi,'taking').replace(/leakin[a-z]*/gi,'leaking').replace(/condition(ing|er)?\s+units?/gi,'conditioning units').replace(/\s+/g,' ');
+const tidyBrief=t=>String(t||'').replace(/dam+a?ge/gi,'damage').replace(/dmage|damgae/gi,'damage').replace(/takin[a-z]*g/gi,'taking').replace(/leakin[a-z]*/gi,'leaking').replace(/condition(ing|er)?\s+units?/gi,'conditioning units').replace(/[ \t]+/g,' ');
 const cap=s=>s.replace(/\b([a-z])/g,(m,c)=>c.toUpperCase()).replace(/\b(Of|And|To|The)\b/g,w=>w.toLowerCase());
 function placeOf(c){c=c.toLowerCase();let m;
  if(m=c.match(/classroom\s+block\s+([a-z0-9]{1,3})\b/))return 'Classroom Block '+m[1].toUpperCase();
@@ -584,12 +585,12 @@ function placeOf(c){c=c.toLowerCase();let m;
  if(m=c.match(/\b(parking lot|car ?park|parking area|driveway|walkways?|playfield|play field|basketball court|court|perimeter fence|fence|boundary wall|gate)\b/))return cap(m[1]);
  if(m=c.match(/\b([a-z]+)\s+(building|block|wing)\b/))return cap(m[1]+' '+m[2]);
  return ''}
-const qtyIn=c=>{const m=c.match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)\s+(new\s+)?(air|ac|a\/c|split|fridges?|refrigerators?|units?|doors?|windows?|toilets?|wc|basins?|sinks?|fans?|lights?|tanks?|computers?|desks?|chairs?)/i);return m?(NUMW[m[1].toLowerCase()]||+m[1]||''):''};
+const qtyIn=c=>{const m=c.match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)\s+(new\s+|[a-z]+\s+)?(air|ac|a\/c|split|fridges?|refrigerators?|units?|doors?|windows?|toilets?|wc|basins?|sinks?|fans?|lights?|tanks?|computers?|desks?|chairs?)/i);return m?(NUMW[m[1].toLowerCase()]||+m[1]||''):''};
 // work recognisers: each returns lines [description, unit, qty]
 const WORK=[
  [/roof.*(taking it off|taken off|blown off|completely|destroyed|lost|gone|ripped off|removed)|(taking|took|blew|blown|ripped).*roof.*off|roof.*off\b/,c=>[['Clear away remaining damaged roof members, sheeting and debris; cart away','m2'],['Supply and erect new timber roof structure (rafters, purlins, wall plates) treated, with hurricane straps','m2'],['Supply and fix 26 ga zinc roof sheeting complete with fixings','m2'],['Supply and fix ridge capping and flashings','m'],['Supply and fix fascia and barge boards','m'],['Supply and fix gutters and downpipes','m']],'roof'],
  [/(concrete\s+)?(roof\s+)?slab.*leak|leak.*slab|slab roof/,c=>[['Clean and prepare concrete roof slab surface','m2'],['Cut out and seal cracks in roof slab','m'],['Supply and apply waterproofing membrane to concrete roof slab','m2'],['Make good damaged ceiling / soffit finishes below','m2']],'slab'],
- [/roof/,c=>[['Strip off damaged roof sheeting and cart away','m2'],['Supply and fix new 26 ga zinc roof sheeting complete with fixings','m2'],['Repair or replace damaged purlins and rafters','m'],['Supply and fix ridge capping and flashings','m'],['Repair or replace gutters and downpipes','m']],'roof'],
+ [/roof|zinc|roof(ing)? sheet/,c=>[['Strip off damaged roof sheeting and cart away','m2'],['Supply and fix new 26 ga zinc roof sheeting complete with fixings','m2'],['Repair or replace damaged purlins and rafters','m'],['Supply and fix ridge capping and flashings','m'],['Repair or replace gutters and downpipes','m']],'roof'],
  [/air ?condition|a\/c\b|\bac units?|split units?/,c=>[[`Supply and install split air-conditioning unit (capacity to be confirmed) complete with drainage`,'nr',qtyIn(c)],['Electrical supply circuit and isolator for air-conditioning unit','nr',qtyIn(c)]],'ac'],
  [/fridge|refrigerator/,c=>[['Supply and install refrigerator (model to be confirmed)','nr',qtyIn(c)],['Remove and dispose of existing refrigerator','nr',qtyIn(c)]],'fridge'],
  [/pav(e|ing)|asphalt|tarmac|resurface/,c=>[['Clear site, excavate and prepare subgrade','m2'],['Supply, lay and compact marl sub-base 150 mm','m3'],['Supply and lay asphaltic concrete paving 50 mm','m2'],['Line marking to parking bays','m']],'pave'],
@@ -603,28 +604,41 @@ const WORK=[
  [/drain|flood|culvert|gully|sewer|septic/,c=>[['Clear and desilt existing drains','m'],['Construct or repair concrete drains','m']],'drain'],
  [/fenc|gate|boundary/,c=>[['Remove damaged fencing','m'],['Supply and install new fencing','m'],['Supply and hang gates','nr']],'fence'],
  [/plumb|pipe|water tank|tank/,c=>[['Repair water supply pipework','m'],['Supply and install water storage tank','nr',qtyIn(c)]],'plumb']];
-function briefScope(brief,doc){const text=tidyBrief(brief+' '+(doc||''));const clauses=text.split(/[,;\n.]+|\s+(?:and|also)\s+(?=(?:damage|replace|paint|pave|put|install|repair|upgrade|general|fix|construct|remove|supply|re-?roof))/i).map(x=>x.trim()).filter(x=>x.length>2);
- const secs=[],by={},damaged=new Set();let cur='',globalPaint=false;const sec=n=>by[n]||(by[n]=(secs.push({heading:n,items:[],done:new Set()}),secs[secs.length-1]));
- const add=(s,lines,key)=>{if(key&&s.done.has(key))return;if(key)s.done.add(key);lines.forEach(([d,u,q])=>{if(!s.items.some(i=>i.description===d))s.items.push({description:d,unit:u,qty:q?String(q):''})})};
- clauses.forEach(c=>{const lc=c.toLowerCase();const pl=placeOf(lc);if(pl)cur=pl;
-  if(/paint/.test(lc)&&/(all|damaged|affected|areas|throughout|everywhere)/.test(lc)&&!pl){globalPaint=true;return}
-  const s=cur?sec(cur):sec('General works');let hit=false;
-  for(const [re,fn,key] of WORK){if(re.test(lc)){if(key==='roof'&&s.done.has('roof'))continue;add(s,fn(lc),key);hit=true;if(key==='roof'||key==='slab')damaged.add(s.heading);if(key!=='ac'&&key!=='fridge')break}}
-  if(/paint/.test(lc)&&!globalPaint){add(s,[['Prepare surfaces and apply paint system','m2']],'paint');hit=true}
-  if(/upgrade|refurbish|renovat/.test(lc)&&!s.items.length){add(s,[['Prepare and repaint walls and ceilings','m2']],'paint');hit=true}
-  if(/damage/.test(lc))damaged.add(s.heading);
-  if(!hit&&c.length>6)add(s,[[`Allow for: ${c.charAt(0).toUpperCase()+c.slice(1)} (to be detailed)`,'sum']])});
- if(globalPaint){const tgt=secs.filter(s=>damaged.has(s.heading));(tgt.length?tgt:[sec('General works')]).forEach(s=>add(s,[['Prepare surfaces and apply paint system to damaged areas','m2']],'paint'))}
+// Every line / clause of the listing is kept: it becomes a heading line (its own words) with the work lines it implies under it,
+// or — if nothing is recognised — an item in its own words. Nothing is dropped and nothing is merged away.
+function briefScope(brief,doc){const raw=tidyBrief(String(brief||'')+'\n'+String(doc||'')).replace(/\r/g,'');
+ const tidyLine=x=>x.replace(/^\s*(?:[-–•*▪●◦·]|\(?\d{1,3}[.)]|\(?[a-z][.)]|\(?[ivx]{1,4}[.)])\s+/i,'').trim();
+ // a list (one item per line) is read line by line; running prose is split into clauses
+ let lines=raw.split(/\n+/).map(tidyLine).filter(x=>x.length>2&&!/^(scope of works?|bill of quantities|schedule of works|works? required|description)\s*:?$/i.test(x));const isList=lines.length>=3;
+ if(!isList)lines=[lines.join(' ')];
+ const secs=[],by={},damaged=new Set();let cur='',globalPaint=false;
+ const sec=n=>by[n]||(by[n]=(secs.push({heading:n,items:[],roof:false}),secs[secs.length-1]));
+ const push=(s,d,u,q,hd)=>s.items.push({description:d,unit:u||'',qty:q?String(q):'',...(hd?{hd:true}:{})});
+ const Cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+ lines.forEach(line=>{const lp=placeOf(line.toLowerCase());if(lp)cur=lp;else if(isList&&!/^[a-z]/.test(line))cur='';
+  const parts=line.split(/[;]+|,(?![^(]*\))(?!\s*(?:including|incl\.?|inclusive|complete|with|to|for|as)\b)|\.\s+|(?<!\b(?:supply|remove|clean|strip|cut out|take down|prepare|repair|install|clear))\s+(?:and|also)\s+(?=(?:damage|replace|paint|pave|put|install|repair|upgrade|general|fix|construct|remove|supply|re-?roof|provide|erect|cast|excavate|clean|strip|demolish))/i).map(x=>x.trim()).filter(x=>x.length>2);
+  (parts.length?parts:[line]).forEach(c=>{const lc=c.toLowerCase();const pl=isList?(placeOf(lc)||lp||cur):placeOf(lc);if(!isList&&pl)cur=pl;const place=pl||cur;
+   if(/paint/.test(lc)&&/(all|damaged|affected|areas|throughout|everywhere)/.test(lc)&&!placeOf(lc)&&!isList){globalPaint=true;return}
+   const s=sec(place||'General works');const gen=[];
+   for(const [re,fn,key] of WORK){if(!re.test(lc))continue;if(key==='roof'){if(s.roof)continue;s.roof=true;damaged.add(s.heading)}if(key==='slab')damaged.add(s.heading);gen.push(...fn(lc));
+    if(key==='roof'||key==='slab')continue}
+   if(/paint/.test(lc))gen.push(['Prepare surfaces and apply paint system','m2']);
+   if(/upgrade|refurbish|renovat/.test(lc)&&!gen.length)gen.push(['Prepare and repaint walls and ceilings','m2']);
+   if(/damage/.test(lc))damaged.add(s.heading);
+   const own=Cap(c.replace(/\s+/g,' ').trim());const q=qtyIn(lc);
+   if(gen.length){push(s,own,'','',true);const seen=new Set();gen.forEach(([d,u,qq])=>{if(seen.has(d))return;seen.add(d);push(s,d,u,qq)})}
+   else push(s,own,guessUnit(own)||'sum',q)})});
+ if(globalPaint){const tgt=secs.filter(s=>damaged.has(s.heading));(tgt.length?tgt:[sec('General works')]).forEach(s=>push(s,'Prepare surfaces and apply paint system to damaged areas','m2'))}
  const sections=[{heading:'Preliminaries',items:[['Setting out, supervision and site safety','sum'],['Protection of existing works, hoarding, temporary services','sum'],['Removal of rubbish and site clean-up','sum']].map(([d,u])=>({description:d,unit:u,qty:''}))}].concat(secs.filter(s=>s.items.length).map(s=>({heading:s.heading,items:s.items})));
- const names=secs.filter(s=>s.items.length).map(s=>s.heading);
- return{summary:names.length?`Works to ${names.length} area${names.length===1?'':'s'}: ${names.join(', ')}. Drafted from your brief — check each heading and line, add anything missing, then measure quantities on site.`:'Starter scope — edit it to suit the site.',
+ const names=secs.filter(s=>s.items.length).map(s=>s.heading);const nItems=secs.reduce((a,s)=>a+s.items.filter(i=>i.hd||!/^Prepare surfaces and apply paint system to damaged/.test(i.description)).filter(i=>i.hd||true).length,0);
+ return{summary:names.length?`Works to ${names.length} area${names.length===1?'':'s'}: ${names.join(', ')}. Every line of your listing is kept in its own words, with the work lines it implies under it — check each one, add anything missing, then measure quantities on site.`:'Starter scope — edit it to suit the site.',
   sections,assumptions:['Quantities to be measured on site.'],exclusions:[],siteChecks:names.map(n=>`Measure and photograph ${n}`)}}
 
 /* --- scope drafting --- */
 async function scopeDraftRun(){const e=est(),S=scopeOf(e);if(!S.brief.trim()&&!SC.files.length){toast('Add a document or write a short brief first');return}
  SC.busy=true;SC.note='';render();let doc='';const skipped=[];
  for(const f of SC.files){try{if(/\.pdf$/i.test(f.name))doc+=`\n--- ${f.name} ---\n`+await pdfText(f);else if(/\.docx$/i.test(f.name))doc+=`\n--- ${f.name} ---\n`+await docxToText(f);else if(/^image\//.test(f.type))skipped.push(f.name);else doc+=`\n--- ${f.name} ---\n`+await f.text()}catch{skipped.push(f.name)}}
- doc=doc.slice(0,14000);let result=null;
+ doc=doc.slice(0,80000);let result=null;
  const ex=scopeParseExisting(doc);
  if(AI){try{const pj=await AI.json(`You are a quantity surveyor in Jamaica drafting a SCOPE OF WORKS for a construction repair or building project.
 Use only what the documents and brief show. Do not invent measurements: if a quantity is not stated, leave "qty" as an empty string. Use metric units (m, m2, m3, nr, sum). Use Jamaican BQ wording ("Allow for", "Supply and install", "Remove and cart away"). Always include a Preliminaries section (lump sums).
@@ -641,7 +655,7 @@ Reply with JSON only: {"summary":"2-4 sentences","sections":[{"heading":"...","i
 /* --- scope → bill --- */
 function scopeToBill(e){const S=scopeOf(e);let dropped=0;const now=new Set(S.sections.map(x=>String(x.heading).replace(BILLNO,'').trim().toLowerCase()));
  e.sections=e.sections.filter(s=>{if(s.alt)return true;if(s.scope){if(now.has(s.name.replace(BILLNO,'').trim().toLowerCase()))return true;const real=s.items.some(i=>!i.hd&&(num(i.qty)||i.kind));if(!real){dropped++;return false}s.scope=false;return true}const st=secStage(s);if(st===1||st===13)return true;const real=s.items.some(i=>!i.hd&&(num(i.qty)||i.kind));if(!real)dropped++;return real});
- const groups=S.sections.map(s=>({heading:s.heading,scope:true,items:s.items.filter(i=>String(i.description||'').trim()).map(i=>{const u=tmUnit(i.unit)||guessUnit(i.description),lump=/prelim/i.test(s.heading)||u==='sum';return newItem({desc:i.description,unit:lump&&!u?'sum':u,qty:lump?1:num(i.qty)})})}));
+ const groups=S.sections.map(s=>({heading:s.heading,scope:true,items:s.items.filter(i=>String(i.description||'').trim()).map(i=>{if(i.hd)return newItem({desc:i.description,hd:true});const u=tmUnit(i.unit)||guessUnit(i.description),lump=/prelim/i.test(s.heading)||u==='sum';return newItem({desc:i.description,unit:lump&&!u?'sum':u,qty:lump?1:num(i.qty)})})}));
  const r=placeLines(e,groups);r.dropped=dropped;if(e.meas&&e.meas.result)measFill(e);return r}
 /* --- measurements --- */
 const fpPrim=d=>fpOf(d).split('+')[0];
@@ -675,7 +689,7 @@ function pjCostCheck(e,c){const F=num(e.gfa);const bills=c.direct+c.ps;if(!F||!b
 /* --- screen --- */
 function vScope(e){const S=scopeOf(e),c=calc(e),m=e.meas,J=jobNames(),jn=Object.keys(J).filter(n=>J[n].q);
  const sec=(s,si)=>`<div class="scsec"><div class="row" style="gap:8px;flex-wrap:nowrap"><input class="sn" style="flex:1;min-width:0" data-k="sch" data-si="${si}" data-fk="sch${si}" value="${esc(s.heading)}" aria-label="Section heading"><button class="btn ic dng" data-act="scdelsec" data-si="${si}" aria-label="Remove section">×</button></div>
-  <table class="mt sct"><thead><tr><th>Description</th><th style="width:90px">Unit</th><th style="width:110px" class="num">Quantity</th><th style="width:44px"></th></tr></thead><tbody>${s.items.map((it,ii)=>`<tr><td><input data-k="sci" data-si="${si}" data-ii="${ii}" data-f="description" data-fk="scd${si}_${ii}" value="${esc(it.description)}"></td><td><input data-k="sci" data-si="${si}" data-ii="${ii}" data-f="unit" data-fk="scu${si}_${ii}" value="${esc(it.unit)}" placeholder="unit"></td><td><input class="n" data-k="sci" data-si="${si}" data-ii="${ii}" data-f="qty" data-fk="scq${si}_${ii}" value="${esc(it.qty)}" placeholder="to measure"></td><td><button class="btn ic dng" data-act="scdelit" data-si="${si}" data-ii="${ii}" aria-label="Remove line">×</button></td></tr>`).join('')}</tbody></table>
+  <table class="mt sct"><thead><tr><th>Description</th><th style="width:90px">Unit</th><th style="width:110px" class="num">Quantity</th><th style="width:44px"></th></tr></thead><tbody>${s.items.map((it,ii)=>it.hd?`<tr><td colspan="3"><input data-k="sci" data-si="${si}" data-ii="${ii}" data-f="description" data-fk="scd${si}_${ii}" value="${esc(it.description)}" style="font-weight:700;background:transparent;border-color:transparent" title="Your listing’s own words — the work lines below break it down"></td><td><button class="btn ic dng" data-act="scdelit" data-si="${si}" data-ii="${ii}" aria-label="Remove line">×</button></td></tr>`:`<tr><td><input data-k="sci" data-si="${si}" data-ii="${ii}" data-f="description" data-fk="scd${si}_${ii}" value="${esc(it.description)}"></td><td><input data-k="sci" data-si="${si}" data-ii="${ii}" data-f="unit" data-fk="scu${si}_${ii}" value="${esc(it.unit)}" placeholder="unit"></td><td><input class="n" data-k="sci" data-si="${si}" data-ii="${ii}" data-f="qty" data-fk="scq${si}_${ii}" value="${esc(it.qty)}" placeholder="to measure"></td><td><button class="btn ic dng" data-act="scdelit" data-si="${si}" data-ii="${ii}" aria-label="Remove line">×</button></td></tr>`).join('')}</tbody></table>
   <button class="btn sm" data-act="scaddit" data-si="${si}">Add line</button></div>`;
  const lists=[['assumptions','Assumptions'],['exclusions','Exclusions'],['siteChecks','Check or photograph on the site visit']].map(([k,t])=>`<label class="f">${t} <span class="mut" style="font-weight:400">(one per line)</span><textarea data-k="scl" data-f="${k}" data-fk="scl${k}" rows="3">${esc((S[k]||[]).join('\n'))}</textarea></label>`).join('');
  const mrows=m?m.rows.map((r,i)=>`<tr>${['section','label','size','unit','amount'].map(f=>`<td><input ${f==='size'||f==='amount'?'class="n"':''} data-k="mr" data-i="${i}" data-f="${f}" data-fk="mr${f}${i}" value="${esc(r[f]??'')}"></td>`).join('')}<td><button class="btn ic dng" data-act="measdel" data-i="${i}" aria-label="Remove row">×</button></td></tr>`).join(''):'';
@@ -1884,7 +1898,7 @@ document.addEventListener('keydown',ev=>{if(!$('#modal').hidden)return;const inF
 let RW;window.addEventListener('resize',()=>{clearTimeout(RW);RW=setTimeout(()=>{if(VIEW==='tk'&&TK.zoom===0)render()},200)});
 
 /* ---------- self-update (hosted copy checks for a newer version) ---------- */
-const APPVER='20261208053929';let UPD=null;
+const APPVER='20261213011254';let UPD=null;
 async function checkUpdate(){if(!STANDALONE||!/^https?:$/.test(location.protocol)||UPD)return;
  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(new RegExp('const APP'+'VER=.([0-9]+).'));
   if(m&&m[1]!==APPVER&&m[1]!=='dev'){UPD=m[1];if(document.hidden){location.replace(location.pathname+'?v='+UPD);return}
