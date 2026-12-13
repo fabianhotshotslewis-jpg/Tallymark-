@@ -179,8 +179,8 @@ table.mt{width:100%;border-collapse:collapse;font-size:14px}.mt td,.mt th{paddin
 .spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
-<main id="main"><section class="band"><h1>TALLYMARK</h1><p class="mut">Opening your estimates…</p></section></main></div></div>
-<div id="gate"><div class="gsplash"><h1>TALLYMARK</h1><p>ESTIMATING · TAKEOFF · RATECHECK</p><div class="gbar"><i></i></div></div></div>
+<main id="main"><section class="band"><h1>TALLY<span style="color:#d4a62a">MARK</span></h1><p class="mut">Opening your estimates…</p></section></main></div></div>
+<div id="gate"><div class="gsplash"><h1>TALLY<span style="color:#d4a62a">MARK</span></h1><p>ESTIMATING · TAKEOFF · RATECHECK</p><div class="gbar"><i></i></div></div></div>
 <div id="modal" hidden></div>
 <div id="toast" hidden></div>
 <input type="file" id="fileAny" hidden>
@@ -1394,7 +1394,7 @@ function askBox(title,fields,fn,label='Save'){openModal(title,fields.map(f=>f.ty
  [{label,primary:true,fn:m=>{const v={};$$('[data-k]',m.body).forEach(n=>v[n.dataset.k]=n.type==='checkbox'?n.checked:n.value);return fn(v)}}])}
 
 /* ---------- navigation ---------- */
-const LOGO=`<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b8a5a"/><rect x="6" y="7" width="20" height="4.6" rx="1.2" fill="#fff"/><rect x="13.7" y="7" width="4.6" height="18.5" rx="1.2" fill="#fff"/><path d="M7.5 24.5 L24.5 15.5" stroke="#f5c542" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+const LOGO=`<svg aria-hidden="true" viewBox="0 0 512 512"><defs><mask id="tmcs"><rect width="512" height="512" fill="#fff"/><rect x="208" y="120" width="96" height="368" fill="#000"/></mask></defs><rect width="512" height="512" rx="96" fill="#1b1f24"/><g mask="url(#tmcs)"><polyline points="104,430 104,198 256,372 408,198 408,430" fill="none" stroke="#d4a62a" stroke-width="60" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="butt"/></g><rect x="84" y="78" width="344" height="58" fill="#12925f"/><rect x="226" y="136" width="60" height="300" fill="#12925f"/><rect x="190" y="410" width="132" height="30" fill="#12925f"/></svg>`,LOGOF=`<svg aria-hidden="true" viewBox="0 0 512 512"><defs><mask id="tmcf"><rect width="512" height="512" fill="#fff"/><rect x="208" y="120" width="96" height="368" fill="#000"/></mask></defs><rect width="512" height="512" rx="96" fill="#1b1f24"/><g mask="url(#tmcf)"><polyline points="104,430 104,198 256,372 408,198 408,430" fill="none" stroke="#d4a62a" stroke-width="60" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="butt"/></g><rect x="84" y="78" width="344" height="58" fill="#12925f"/><rect x="226" y="136" width="60" height="300" fill="#12925f"/><rect x="190" y="410" width="132" height="30" fill="#12925f"/><g stroke="#d4a62a" stroke-width="9" stroke-linecap="square"><line x1="312" y1="158" x2="312" y2="206"/><line x1="327" y1="158" x2="327" y2="206"/><line x1="342" y1="158" x2="342" y2="206"/><line x1="357" y1="158" x2="357" y2="206"/><line x1="302" y1="202" x2="368" y2="162"/></g></svg>`;
 const IC=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO={home:IC('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),lib:IC('<path d="M4 5h6v14H4z"/><path d="M14 5l5 1.5-3 13.5-5-1.5z"/>'),bank:IC('<path d="M3 10h18L12 4z"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/>'),
  ws:IC('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),tk:IC('<path d="M3 17l6-6 4 4 8-8"/><path d="M3 21h18"/><circle cx="9" cy="11" r="1.4"/><circle cx="13" cy="15" r="1.4"/>'),sum:IC('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
@@ -1402,7 +1402,7 @@ const ICO={home:IC('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="
  set:IC('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>'),
  x:IC('<path d="M6 6l12 12M18 6L6 18"/>'),cf:IC('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),eng:IC('<path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/>'),sc:IC('<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M10 12h6M10 16h6"/>'),out:IC('<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/>')};
 function navHTML(e){const I=(v,l,ic)=>`<button class="si" data-act="view" data-v="${v}" aria-current="${(VIEW===v&&!(v==='lib'&&LIBTAB==='bank'))||(v==='bank'&&VIEW==='lib'&&LIBTAB==='bank')}">${ICO[ic||v]}<span>${l}</span></button>`;
- return `<button class="sbrand" data-act="view" data-v="home" aria-label="TALLYMARK home">${LOGO}<span>TALLYMARK</span></button>
+ return `<button class="sbrand" data-act="view" data-v="home" aria-label="TALLYMARK home">${LOGO}<span>TALLY<b style="color:#d4a62a;font-weight:inherit">MARK</b></span></button>
  ${I('home','Home')}${I('lib','Cost library')}${I('bank','Rate bank')}${I('cf','Cash flow')}${I('eng','Engineering')}
  ${e?`<div class="sproj"><div class="slab">Open project</div><div class="sname">${esc(e.name)}</div><div class="ssub">${esc([e.client,e.loc].filter(Boolean).join(' · ')||(e.mode==='qs'?'QS pre-tender estimate':'Contractor bid'))}</div>
   ${I('sc','Scope & measurements')}${I('ws','Bill of quantities')}${I('tk','Takeoff')}${I('sum','Summary')}${I('rs','Resources')}${I('td',e.mode==='qs'?'Tenders':'Sub quotes')}
@@ -2248,7 +2248,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   try{sessionStorage.removeItem('tm-unlocked')}catch{}if(a==='signoutwipe')LS.del('lock');setSync('Not signed in — saved on this device');render();gateShow(SB?'login':'offline')})();break;
  case'cloudcfg':cloudSettings();break;
  case'copysql':navigator.clipboard.writeText(DRAW_SQL).then(()=>toast('Copied — paste it into Supabase → SQL Editor and click Run'),()=>toast('Copy was blocked — the SQL is also in the README on GitHub'));break;
- case'chkupd':if(window.tallymarkDesktop){fetch('https://raw.githubusercontent.com/fabianhotshotslewis-jpg/Forge/main/index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/APPVER='(\d{14})'/);if(m&&m[1]>APPVER)toast('A newer version is ready — close TALLYMARK completely and open it again, then click Reload now');else toast('You have the latest version')}).catch(()=>toast('Could not reach GitHub — check your internet connection'))}else{UPD=null;checkUpdate().then(()=>{if(!UPD)toast('You have the latest version')})}break;
+ case'chkupd':if(window.tallymarkDesktop){(async()=>{for(const n of ['Tallymark','Forge']){try{const r=await fetch('https://raw.githubusercontent.com/fabianhotshotslewis-jpg/'+n+'/main/index.html?t='+Date.now(),{cache:'no-store'});if(r.ok)return r.text()}catch{}}throw new Error('offline')})().then(t=>{const m=t.match(/APPVER='(\d{14})'/);if(m&&m[1]>APPVER)toast('A newer version is ready — close TALLYMARK completely and open it again, then click Reload now');else toast('You have the latest version')}).catch(()=>toast('Could not reach GitHub — check your internet connection'))}else{UPD=null;checkUpdate().then(()=>{if(!UPD)toast('You have the latest version')})}break;
  case'logoup':logoUpload();break;
  case'logodel':libMut(()=>{if(LIB.brand)delete LIB.brand.logo});break;
  case'bankview':bankView(d.s,d.i);break;
@@ -2324,7 +2324,7 @@ document.addEventListener('keydown',ev=>{if(!$('#modal').hidden)return;const inF
 let RW;window.addEventListener('resize',()=>{clearTimeout(RW);RW=setTimeout(()=>{if(VIEW==='tk'&&TK.zoom===0)render()},200)});
 
 /* ---------- self-update (hosted copy checks for a newer version) ---------- */
-const APPVER='20261213032745';let UPD=null;
+const APPVER='20261213033337';let UPD=null;
 async function checkUpdate(){if(!STANDALONE||!/^https?:$/.test(location.protocol)||UPD)return;
  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(new RegExp('const APP'+'VER=.([0-9]+).'));
   if(m&&m[1]!==APPVER&&m[1]!=='dev'){UPD=m[1];if(document.hidden){location.replace(location.pathname+'?v='+UPD);return}
@@ -2412,8 +2412,8 @@ async function checkLock(em,pw){const L=LS.get('lock');if(!L||L.email!==em.toLow
 function gateHide(){const g=$('#gate');if(g)g.hidden=true}
 function gateEnter(){setUnlocked();gateHide();render()}
 function gateShow(mode){GATE.mode=mode||'login';const g=$('#gate');if(!g)return;g.hidden=false;
- const head=`<div class="gl">${LOGO}TALLYMARK</div>`,L=LS.get('lock'),known=(SBUSER&&SBUSER.email)||(L&&L.email)||'';
- if(mode==='wait'){g.innerHTML=`<div class="gsplash">${LOGO}<h1>TALLYMARK</h1><p>CONNECTING…</p><div class="gbar"><i></i></div></div>`;return}
+ const head=`<div class="gl">${LOGOF}<span>TALLY<b style="color:#c9971f">MARK</b></span></div>`,L=LS.get('lock'),known=(SBUSER&&SBUSER.email)||(L&&L.email)||'';
+ if(mode==='wait'){g.innerHTML=`<div class="gsplash">${LOGOF}<h1>TALLY<span style="color:#d4a62a">MARK</span></h1><p>CONNECTING…</p><div class="gbar"><i></i></div></div>`;return}
  if(mode==='recover'){g.innerHTML=`<form class="gcard" id="gForm">${head}<h2>Set a new password</h2><label class="f">New password<input id="gPass" type="password" autocomplete="new-password" minlength="6" required></label><div id="gMsg" class="mut" style="font-size:14px"></div><button class="btn pri" type="submit">Save password</button></form>`;
   $('#gForm').onsubmit=async ev=>{ev.preventDefault();const pw=$('#gPass').value;if(pw.length<6){$('#gMsg').textContent='Use at least 6 characters.';return}const{data,error}=await SB.auth.updateUser({password:pw});if(error){$('#gMsg').textContent=error.message;return}
    if(data&&data.user){SBUSER=data.user;UID=data.user.id;await saveLock(data.user.email,pw)}toast('Password updated');gateEnter();cloudMerge()};return}
@@ -2453,7 +2453,7 @@ async function supaInit(){const c=sbCfg();if(!c.url||!c.key){GATE.auth=true;gate
  SB.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){gateShow('recover');return}if(ev==='SIGNED_OUT'){SBUSER=null;UID=null;setSync('Not signed in — saved on this device');render()}else if(ses&&ses.user&&(!SBUSER||ses.user.id!==SBUSER.id)){SBUSER=ses.user;UID=ses.user.id;cloudMerge()}})}
 window.addEventListener('focus',()=>{if(cloudOn()&&Date.now()-LASTSYNC>30000)cloudMerge()});
 if(STANDALONE&&location.protocol==='https:'&&'serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
-{const g=$('#gate');if(g){g.innerHTML=`<div class="gsplash">${LOGO}<h1>TALLYMARK</h1><p>ESTIMATING · TAKEOFF · RATECHECK</p><div class="gbar"><i></i></div></div>`}
+{const g=$('#gate');if(g){g.innerHTML=`<div class="gsplash">${LOGOF}<h1>TALLY<span style="color:#d4a62a">MARK</span></h1><p>ESTIMATING · TAKEOFF · RATECHECK</p><div class="gbar"><i></i></div></div>`}
  setTimeout(()=>{GATE.splash=true;gateNext()},matchMedia('(prefers-reduced-motion: reduce)').matches?300:1400)}
 $('#menuBtn').addEventListener('click',ev=>{ev.stopPropagation();document.body.classList.toggle('navopen')});document.addEventListener('click',ev=>{if(document.body.classList.contains('navopen')&&!ev.target.closest('.side'))document.body.classList.remove('navopen')},true);$('#mbarBrand').innerHTML=LOGO+'TALLYMARK';
 if(STANDALONE)supaInit();

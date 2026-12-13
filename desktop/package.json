@@ -1,7 +1,7 @@
 {
   "name": "tallymark-desktop",
   "productName": "TALLYMARK",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "TALLYMARK \u2014 construction estimating, takeoff and rate checking (Windows desktop app)",
   "main": "main.js",
   "author": "TALLYMARK",

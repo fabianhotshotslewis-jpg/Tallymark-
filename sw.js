@@ -1,5 +1,5 @@
 // TALLYMARK service worker — lets the installed web app open offline.
-const VERSION = 'tallymark-v1';
+const VERSION = 'tallymark-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 const CDN_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 

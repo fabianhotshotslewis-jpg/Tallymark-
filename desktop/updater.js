@@ -4,7 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const REMOTE_URL = 'https://raw.githubusercontent.com/fabianhotshotslewis-jpg/Forge/main/index.html';
+// The repository was renamed from Forge to Tallymark; the old address is kept as a fallback.
+const REMOTE_URLS = ['https://raw.githubusercontent.com/fabianhotshotslewis-jpg/Tallymark/main/index.html', 'https://raw.githubusercontent.com/fabianhotshotslewis-jpg/Forge/main/index.html'];
+const REMOTE_URL = REMOTE_URLS[0];
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
 function paths(userData, bundledDir) {
@@ -32,8 +34,9 @@ function looksValid(text) {
 // Download the newest html; resolves { updated: bool, hash } and never throws.
 async function checkForUpdate(fetchFn, userData, bundledDir, currentHash) {
   try {
-    const res = await fetchFn(REMOTE_URL + '?t=' + Date.now());
-    if (!res.ok) return { updated: false, error: 'HTTP ' + res.status };
+    let res = null;
+    for (const url of REMOTE_URLS) { try { res = await fetchFn(url + '?t=' + Date.now()); if (res.ok) break; } catch (e) { res = null; } }
+    if (!res || !res.ok) return { updated: false, error: res ? 'HTTP ' + res.status : 'offline' };
     const text = await res.text();
     if (!looksValid(text)) return { updated: false, error: 'downloaded file failed the sanity check' };
     const hash = sha(Buffer.from(text, 'utf8'));
