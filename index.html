@@ -609,7 +609,7 @@ const WORK=[
  [/fenc|gate|boundary/,c=>[['Remove damaged fencing','m'],['Supply and install new fencing','m'],['Supply and hang gates','nr']],'fence'],
  [/plumb|pipe|water tank|tank/,c=>[['Repair water supply pipework','m'],['Supply and install water storage tank','nr',qtyIn(c)]],'plumb']];
 // New-build work: lines come from the New building (GOJ) bills, not the repair lines
-const NB_WHOLE=/\b(construct|build|erect|put up)\b.*\b(new\s+)?(\d+\s*-?\s*)?(classroom|building|block(?!\s*(?:work|walls?|walling|laying))|canteen|structure|toilet block|sanitary block|library|lab(oratory)?|office|cottage|hall|house|dormitory|extension)s?\b|\bnew\s+(\d+\s*-?\s*)?(classroom|building|block(?!\s*(?:work|walls?|walling|laying))|canteen|structure|toilet block|sanitary block|library|lab|cottage|extension)s?\b/;
+const NB_WHOLE=/\b(construct(?:ion)?|build(?:ing of)?|erect(?:ion)?|put up)\b.*\b(new\s+)?(\d+\s*-?\s*)?(classroom|building|block(?!\s*(?:work|walls?|walling|laying))|canteen|structure|toilet block|sanitary block|library|lab(?:oratory)?|computer lab|office|cottage|hall|house|dormitory|extension|tuck shop|kitchen|sick bay|staff ?room|server room|centre|center)s?\b|\bnew\s+(\d+\s*-?\s*)?(?:[a-z-]+\s+){0,2}(classroom|building|block(?!\s*(?:work|walls?|walling|laying))|canteen|structure|toilet block|sanitary block|library|lab(?:oratory)?|computer lab|office|cottage|hall|house|dormitory|extension|tuck shop|kitchen|sick bay|staff ?room|server room|centre|center)s?\b/;
 // New-build work as GOJ school BQs measure it (SMM order: earthworks, concrete, reinforcement, formwork, walling, roof, openings, finishes, services).
 // [tags, stage, description, unit, build-up]. No rates here: lines price from their build-up, or from the Rate bank on Auto-price.
 const NB_LIB=[
@@ -757,7 +757,7 @@ function briefScope(brief,doc,mode){const raw=tidyBrief(String(brief||'')+'\n'+S
  const push=(s,d,u,q,hd,asm)=>s.items.push({description:d,unit:u||'',qty:q?String(q):'',...(hd?{hd:true}:{}),...(asm?{asm}:{})});
  const allNew=mode==='new'||(mode!=='repair'&&NB_WHOLE.test(raw.toLowerCase())&&!/\b(repair|damaged?|leak|crack|replace)\b/.test(raw.toLowerCase()));
  const Cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
- let title='';if(isList){const l0=lines[0].toLowerCase();if(/scope of works?|^construction of|^proposed|^erection of/.test(l0)||(NB_WHOLE.test(l0)&&lines.length>2)){title=placeOf(l0.replace(/^.*?(construction of|erection of|proposed)\s*/,''))||Cap((l0.match(/new\s+(.+)$/)||[,''])[1]).replace(/^\d+\s*/,'')||'Main building';lines=lines.slice(1)}}
+ let title='',titleLine='';if(isList){const l0=lines[0].toLowerCase();titleLine=lines[0];if(/scope of works?|^construction of|^proposed|^erection of/.test(l0)||(NB_WHOLE.test(l0)&&lines.length>2)){title=placeOf(l0.replace(/^.*?(construction of|erection of|proposed)\s*/,''))||Cap((l0.match(/new\s+(.+)$/)||[,''])[1]).replace(/^\d+\s*/,'')||'Main building';lines=lines.slice(1)}}
  lines.forEach(line=>{const lp=placeOf(line.toLowerCase());if(lp)cur=lp;else if(isList&&!/^[a-z]/.test(line))cur=title;
   const parts=isList?line.split(/;+/):line.split(/[;]+|,(?![^(]*\))(?!\s*(?:including|incl\.?|inclusive|complete|with|to|for|as)\b)|\.\s+|(?<!\b(?:supply|remove|clean|strip|cut out|take down|prepare|repair|install|clear))\s+(?:and|also)\s+(?=(?:damage|replace|paint|pave|put|install|repair|upgrade|general|fix|construct|remove|supply|re-?roof|provide|erect|cast|excavate|clean|strip|demolish))/i).map(x=>x.trim()).filter(x=>x.length>2);
   (parts.length?parts:[line]).forEach(c=>{const lc=c.toLowerCase();const pl=isList?(placeOf(lc)||lp||cur):placeOf(lc);if(!isList&&pl)cur=pl;const place=pl||cur;
@@ -773,6 +773,10 @@ function briefScope(brief,doc,mode){const raw=tidyBrief(String(brief||'')+'\n'+S
    const own=Cap(c.replace(/\s+/g,' ').trim());const q=qtyIn(lc);
    if(gen.length){push(s,own,'','',true);const seen=new Set();gen.forEach(([d,u,qq,asm])=>{if(seen.has(d))return;seen.add(d);push(s,d,u,qq,false,asm)})}
    else push(s,own,guessUnit(own)||'sum',q)})});
+ // a new building named in the title is built whole: whatever its listed lines don't already cover (frame, walls, roof, openings, finishes, services) is added
+ if(title&&allNew){const have=new Set(secs.flatMap(x=>x.items.map(i=>i.description)));const tl=titleLine.toLowerCase();
+  const nb=nbLines(/\b(construct|build|erect)/.test(tl)?tl:'construct new '+title.toLowerCase()+' '+tl,raw.toLowerCase()).filter(([d])=>!have.has(d));
+  if(nb.length){const s=sec(title);push(s,Cap(titleLine.replace(/^\s*scope of works?\s*[-–—:]*\s*/i,'').replace(/\s+/g,' ').trim())+' — works not itemised in the listing','','',true);nb.forEach(([d,u,qq,asm])=>push(s,d,u,qq,false,asm))}}
  if(globalPaint){const tgt=secs.filter(s=>damaged.has(s.heading));(tgt.length?tgt:[sec('General works')]).forEach(s=>push(s,'Prepare surfaces and apply paint system to damaged areas','m2'))}
  const sections=[{heading:'Preliminaries',items:[['Setting out, supervision and site safety','sum'],['Protection of existing works, hoarding, temporary services','sum'],['Removal of rubbish and site clean-up','sum']].map(([d,u])=>({description:d,unit:u,qty:''}))}].concat(secs.filter(s=>s.items.length).map(s=>({heading:s.heading,items:s.items})));
  const names=secs.filter(s=>s.items.length).map(s=>s.heading);const nItems=secs.reduce((a,s)=>a+s.items.filter(i=>i.hd||!/^Prepare surfaces and apply paint system to damaged/.test(i.description)).filter(i=>i.hd||true).length,0);
@@ -1075,6 +1079,7 @@ function engCheck(e){const F=[],L=[];e.sections.forEach(s=>s.items.forEach(it=>{
   const ft=sum(x=>x.u==='nr'&&/drinking|fountain/.test(x.d));if(ft)add(ft>=Math.ceil(st/40)?'ok':'warn',`Drinking fountains: ${qf(ft)} for ${st} students (MoEY: 1 tap per 40 = ${Math.ceil(st/40)}).`,'MoEY §6.0')}
  else if(wc>0)add('info','Enter the number of students above to check WCs (1 per 35) and drinking fountains (1 per 40).','MoEY §6.0');
  if(has(/excavat|foundation|ground slab|concrete bed/)&&!has(/termite|pest/))add('warn','New ground works but no termite treatment — MoEY requires all sites to be treated.','MoEY §6.0');
+ if(nw&&has(/excavat|foundation|column base|ground beam/)){const miss=[['frame (columns, beams)',/column|beam|lintel/],['walling',/block ?wall|blockwork|walling/],['roof',/roof|zinc|membrane/],['doors and windows',/door|window/],['finishes',/render|plaster|paint|screed|til(e|ing)/]].filter(([,re])=>!has(re)).map(([n])=>n);if(miss.length)add('warn',`New building with substructure but no ${miss.join(', ')} — the superstructure is missing from the bill.`,'Engineering data')}
  if(has(/ramp/))add('ok','Ramps: rise:run 1:13 and at least 37" clear between handrails.','MoEY §4.12');
  if(has(/structural|column|beam|retrofit|crack/)&&!nw)add('info','Structural repairs must be assessed and guided by a registered structural engineer.','MoEY §6.0; JEBC');
  return F}
@@ -2350,7 +2355,7 @@ document.addEventListener('keydown',ev=>{if(!$('#modal').hidden)return;const inF
 let RW;window.addEventListener('resize',()=>{clearTimeout(RW);RW=setTimeout(()=>{if(VIEW==='tk'&&TK.zoom===0)render()},200)});
 
 /* ---------- self-update (hosted copy checks for a newer version) ---------- */
-const APPVER='20261213042202';let UPD=null;
+const APPVER='20261213042823';let UPD=null;
 async function checkUpdate(){if(!STANDALONE||!/^https?:$/.test(location.protocol)||UPD)return;
  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(new RegExp('const APP'+'VER=.([0-9]+).'));
   if(m&&m[1]!==APPVER&&m[1]!=='dev'){UPD=m[1];if(document.hidden){location.replace(location.pathname+'?v='+UPD);return}
