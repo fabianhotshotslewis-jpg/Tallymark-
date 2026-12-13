@@ -303,10 +303,10 @@ const TEMPLATES={
   ['Bill 4 — Roof repairs',['A13','A43','A12','A40','A41','A42']],['Bill 5 — Doors & windows',['A51','A52','A53','A46']],['Bill 6 — Finishes',['A49','A50','A10','A11','A14','A47']],
   ['Bill 7 — Plumbing',['A54','A55','A57','A58','A59']],['Bill 8 — Electrical',['A61','A62','A63','A64']],['Bill 9 — Provisional sums',[]]]},
  newbuild:{label:'New building (GOJ bills)',bills:[['Bill 1 — Preliminaries',[['A20',6],['A21',6],['A22',6],['A23',1],['A24',0],['A25',6],['A27',26],['A26',8]]],
-  ['Bill 2 — Site works',['A28','A01','A18','A03','A16','A15','A37']],['Bill 3 — Substructure',['A04','A06','A07','A38']],['Bill 4 — Frame & slabs',['A05','A04','A06','A07','A34','A35']],
-  ['Bill 5 — Walling',['A08','A09']],['Bill 6 — Roofing',['A13','A43','A12','A40','A41','A42']],['Bill 7 — Doors & windows',['A51','A52','A53','A19']],
-  ['Bill 8 — Finishes',['A10','A11','A36','A14','A45','A47']],['Bill 9 — Plumbing & drainage',['A54','A55','A56','A57','A58','A59','A60']],['Bill 10 — Electrical',['A61','A62','A63','A64','A71']],
-  ['Bill 11 — External works',['A66','A65','A67','A68','A69','A70']],['Bill 12 — Provisional sums',[]]]}};
+  ['Bill 2 — Site works',['NB:site']],['Bill 3 — Substructure',['NB:sub']],['Bill 4 — Frame & slabs',['NB:frame','NB:slab']],
+  ['Bill 5 — Walling',['NB:wall']],['Bill 6 — Roofing',['NB:rslab']],['Bill 7 — Doors & windows',['NB:win','NB:door']],
+  ['Bill 8 — Finishes',['NB:rend','NB:floor','NB:tile','NB:paint']],['Bill 9 — Plumbing & drainage',['NB:wc','NB:basin','NB:pipe','NB:tank','NB:septic','NB:mh']],['Bill 10 — Electrical',['NB:elec','NB:fire']],
+  ['Bill 11 — External works',['NB:fence','NB:pave','NB:walk','NB:drain']],['Bill 12 — Provisional sums',[]]]}};
 // Preliminaries are priced as lump sums (contractors don't break them out by duration): fixed amount, qty 1 Item.
 function toLump(it,q,e){const a=it.asm&&AM[it.asm];const r=a?asmCost(a,(e&&e.adj)||{}):itemRate(it,e);const tot=rnd(r.T*q,2);
  return Object.assign(it,{unit:'Item',qty:tot?1:0,rate:tot,asm:null,tl:false,src:'qty',split:r.T?{L:rnd(r.L/r.T*100,1),M:rnd(r.M/r.T*100,1),P:rnd(r.P/r.T*100,1),S:rnd(r.S/r.T*100,1)}:{L:0,M:0,P:0,S:100}})}
@@ -605,22 +605,142 @@ const WORK=[
  [/fenc|gate|boundary/,c=>[['Remove damaged fencing','m'],['Supply and install new fencing','m'],['Supply and hang gates','nr']],'fence'],
  [/plumb|pipe|water tank|tank/,c=>[['Repair water supply pipework','m'],['Supply and install water storage tank','nr',qtyIn(c)]],'plumb']];
 // New-build work: lines come from the New building (GOJ) bills, not the repair lines
-const NB_WHOLE=/\b(construct|build|erect|put up)\b.*\b(new\s+)?(\d+\s*-?\s*)?(classroom|building|block(?!\s*work)|canteen|structure|toilet block|sanitary block|library|lab(oratory)?|office|cottage|hall|house|dormitory|extension)s?\b|\bnew\s+(\d+\s*-?\s*)?(classroom|building|block(?!\s*work)|canteen|structure|toilet block|sanitary block|library|lab|cottage|extension)s?\b/;
-// what a new-build line asks for → which New building bill, and which of its lines
-const NB_RE=[[/site clear|clear(ing)? (the )?site|excavat|foundation|footing|substructure|hardcore|termite|ground slab|blinding/,[3,4],null],
- [/column|beam|suspended slab|roof slab|\bslab\b|frame|reinforced concrete|\bconcrete\b/,[5],null],
- [/block ?work|block walls?|\bwalls?\b|masonry/,[6],null],[/roof(?!\s*slab)|zinc|rafter|purlin|fascia|gutter/,[7],null],
- [/windows?|louvre|glaz/,[8],/window|louvre/],[/\bdoors?\b/,[8],/door/],[/burglar|grill/,[8],/burglar|grill/],
- [/plaster|render/,[9],/render|plaster/],[/paint|decorat/,[9],/paint|emulsion|enamel/],[/til(e|es|ing)|floor finish|screed/,[9],/til|screed/],[/ceiling/,[9],/ceiling/],
- [/\bwcs?\b|water closets?|toilets?/,[10],/\bwc\b/],[/basins?/,[10],/basin/],[/sinks?/,[10],/sink/],[/water tank|tanks?/,[10],/tank/],[/septic|soak/,[10],/septic|soak/],[/plumb|pipe|sanitary|water supply/,[10],/pipe/],[/drain|sewer/,[10],/sewer|pipe/],
- [/electric|lighting|lights?\b|sockets?|power|wiring|outlets?/,[11],null],[/fenc|gate/,[12],/fenc|gate/],[/pav|walkway|car ?park|driveway/,[12],/pav|asphalt|marl|kerb|walkway/]];
-let NBT=null;const nbTemplate=()=>NBT||(NBT=fromTemplate('newbuild').map(s=>({st:stageOf(s.name),items:s.items})));
-function nbQty(lc,desc,unit){const u=normU(unit);if(u==='nr'){const w=String(desc).toLowerCase().match(/\b(wc|basin|sink|door|window|tank|point|outlet|fitting|panel|extinguisher|gate)/);if(w){const m=lc.match(new RegExp('\\b(\\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\\s+(?:[a-z]+\\s+)?'+w[1]+(w[1]==='wc'?'s?':'s?')+'\\b'));if(m)return NUMW[m[1]]||+m[1]}}
- if(u==='m'&&/fenc|pav|kerb|walkway/.test(String(desc).toLowerCase())){const m=lc.match(/\b(\d+(?:\.\d+)?)\s*(m|metres?|meters?)\b(?!\s*(2|3|²|³))/);if(m)return +m[1]}return ''}
-function nbLines(lc){const T=nbTemplate(),pick=[],seen=new Set();const take=(st,re)=>T.filter(b=>st.includes(b.st)).forEach(b=>b.items.forEach(it=>{const d=String(it.desc);if(seen.has(d))return;if(re&&!re.test(d.toLowerCase()))return;seen.add(d);pick.push([d,it.unit,nbQty(lc,d,it.unit),it.asm])}));
- const whole=NB_WHOLE.test(lc)&&/\b(construct|build|erect|put up|construction)\b/.test(lc);if(whole)take([3,4,5,6,7,8,9]);
- let svc=false;NB_RE.forEach(([re,st,fp])=>{if(re.test(lc)){take(st,fp);if(st[0]>=10)svc=true}});
- if(whole&&!svc)take([10,11]);return pick}
+const NB_WHOLE=/\b(construct|build|erect|put up)\b.*\b(new\s+)?(\d+\s*-?\s*)?(classroom|building|block(?!\s*(?:work|walls?|walling|laying))|canteen|structure|toilet block|sanitary block|library|lab(oratory)?|office|cottage|hall|house|dormitory|extension)s?\b|\bnew\s+(\d+\s*-?\s*)?(classroom|building|block(?!\s*(?:work|walls?|walling|laying))|canteen|structure|toilet block|sanitary block|library|lab|cottage|extension)s?\b/;
+// New-build work as GOJ school BQs measure it (SMM order: earthworks, concrete, reinforcement, formwork, walling, roof, openings, finishes, services).
+// [tags, stage, description, unit, build-up]. No rates here: lines price from their build-up, or from the Rate bank on Auto-price.
+const NB_LIB=[
+ ['site',3,'Site clearance: clear all vegetation (shrubs, trees and stumps) and debris and cart away','m2','A28'],
+ ['site',3,'Excavate to reduce levels, not exceeding 0.30 m deep','m3','A01'],
+ ['sub',4,'Excavate for column bases, not exceeding 1.5 m deep','m3','A01'],
+ ['sub',4,'Excavate for foundation trenches, not exceeding 1.5 m deep','m3','A01'],
+ ['sub',4,'Excavate for ground beam trenches, not exceeding 1.5 m deep','m3','A01'],
+ ['sub',4,'Extra over all classes of excavation for breaking out rock (Provisional)','m3',''],
+ ['sub',4,'Keep excavations free from storm and percolating water','item',''],
+ ['sub',4,'Load and cart away surplus excavated material to an approved dump','m3','A18'],
+ ['sub',4,'Filling to excavations with selected excavated material, average thickness exceeding 0.30 m','m3',''],
+ ['sub',4,'Filling to make up levels with imported marl compacted to 95% Proctor density','m3','A03'],
+ ['sub',4,'Compacting bottoms of excavations','m2',''],
+ ['sub',4,'Anti-termite treatment to excavations, surface of fill and building perimeter 600 mm wide','m2','A16'],
+ ['sub',4,'Blinding, unreinforced, 50 mm thick','m2','A37'],
+ ['sub',4,'Reinforced concrete (1:2:4) 21 MPa in wall foundations','m3','A04'],
+ ['sub',4,'Reinforced concrete (1:2:4) 21 MPa in column bases','m3','A04'],
+ ['sub',4,'Reinforced concrete (1:2:4) 21 MPa in ground beams','m3','A04'],
+ ['sub',4,'Reinforced concrete (1:2:4) 21 MPa bed, 150 mm thick','m2',''],
+ ['sub',4,'Bar reinforcement in wall foundations, column bases and ground beams, cut, bent and fixed','kg','A06'],
+ ['sub',4,'Fabric mesh reinforcement JRC Ref. 126 in concrete bed, 150 mm laps','m2','A35'],
+ ['sub',4,'Formwork to sides of wall foundations, column bases and ground beams','m2','A07'],
+ ['sub',4,'Formwork to edge of concrete bed, 150 mm high','m',''],
+ ['sub',4,'600-gauge polyethylene damp proof membrane under concrete bed','m2','A15'],
+ ['sub',4,'150 mm block walling below ground level, cores filled with concrete','m2','A08'],
+ ['frame',5,'Reinforced concrete (1:2:4) 21 MPa in columns','m3','A04'],
+ ['frame',5,'Reinforced concrete (1:2:4) 21 MPa in beams and lintels','m3','A04'],
+ ['frame',5,'Reinforced concrete (1:2:4) 21 MPa in stiffeners','m3','A04'],
+ ['frame',5,'Bar reinforcement in columns, beams, lintels and stiffeners, cut, bent and fixed','kg','A06'],
+ ['frame',5,'Formwork to sides of columns, beams and stiffeners; sides and soffits of lintels','m2','A07'],
+ ['slab',5,'Reinforced concrete (1:2:4) 21 MPa suspended slab, 150 mm thick','m2',''],
+ ['slab',5,'Bar reinforcement 12 mm diameter in suspended slab','kg','A06'],
+ ['slab',5,'Formwork to soffit of suspended slab','m2','A34'],
+ ['slab',5,'Formwork to edge of suspended slab, 150 mm high','m',''],
+ ['wall',6,'150 mm thick block walling in cement and sand (1:3) mortar, cores filled with concrete','m2','A08'],
+ ['wall',6,'Bar reinforcement in block walls: 12 mm vertical at 400 mm and 10 mm horizontal at 600 mm centres','kg','A06'],
+ ['part',6,'100 mm thick partitions','m2','A09'],
+ ['rslab',7,'Cement and sand (1:3) screed, 38 mm average, laid to falls on roof slab','m2','A36'],
+ ['rslab',7,'4 mm modified bitumen waterproofing membrane with granular finish to roof slab','m2','A44'],
+ ['rslab',7,'Roof drain with dome strainer','nr',''],
+ ['rslab',7,'PVC rainwater downpipe','m','A42'],
+ ['rzinc',7,'Treated timber roof structure: wall plates, rafters and purlins','m2','A13'],
+ ['rzinc',7,'Plywood sarking with bituminous building paper','m2','A43'],
+ ['rzinc',7,'26 gauge alu-zinc roof sheeting fixed to purlins','m2','A12'],
+ ['rzinc',7,'Ridge capping','m',''],
+ ['rzinc',7,'Fascia board','m','A40'],
+ ['rzinc',7,'PVC gutter','m','A41'],
+ ['rzinc',7,'PVC rainwater downpipe','m','A42'],
+ ['win',8,'Aluminium windows complete with frames and security grilles (state sizes)','nr',''],
+ ['door',8,'Doors complete with frames (state sizes)','nr','A19'],
+ ['door',8,'50 x 100 mm door frame, plugged and screwed to masonry opening','m',''],
+ ['door',8,'12 x 38 mm door stop','m',''],
+ ['door',8,'Ironmongery: 1½ pair 100 mm butt hinges and lever lockset per door','nr',''],
+ ['burg',8,'Burglar bars / security grilles fixed','m2','A53'],
+ ['rend',9,'Hack surfaces of concrete to receive rendering','m2',''],
+ ['rend',9,'12 mm cement and sand (1:3) rendering in two coats to walls','m2','A10'],
+ ['rend',9,'12 mm cement and sand (1:3) rendering in two coats to columns, beams, lintels and ceilings','m2','A10'],
+ ['rend',9,'Rendering to reveals and jambs, not exceeding 300 mm wide','m',''],
+ ['floor',9,'25 mm cement and sand (1:3) screed laid on floor slab','m2','A36'],
+ ['tile',9,'600 x 600 mm non-slip porcelain floor tiles on thinset, grouted','m2','A14'],
+ ['wtile',9,'Ceramic wall tiles to toilets and wet areas','m2','A45'],
+ ['ceil',9,'Suspended ceiling','m2','A47'],
+ ['paint',9,'Prepare and apply two coats emulsion paint to walls','m2','A11'],
+ ['paint',9,'Prepare and apply two coats emulsion paint to columns, beams, lintels and ceilings','m2','A11'],
+ ['paint',9,'Prepare and apply two coats oil paint to doors and frames','m2','A46'],
+ ['board',9,'Whiteboard 1200 x 2400 mm fixed to wall','nr',''],
+ ['board',9,'Pin board 1200 x 1200 mm fixed to wall','nr',''],
+ ['wc',10,'Water closet suite complete with cistern, seat and cover, fixed and connected','nr','A54'],
+ ['basin',10,'Wash hand basin complete with taps, trap and waste, fixed and connected','nr','A55'],
+ ['urinal',10,'Urinal complete with flush valve, fixed and connected','nr',''],
+ ['sink',10,'Stainless steel sink complete with tap and waste, fixed and connected','nr','A56'],
+ ['shower',10,'Shower base with drain and trap, complete','nr',''],
+ ['acc',10,'Toilet accessories: mirror, soap dispenser, paper holder, grab bars','nr',''],
+ ['pipe',10,'PVC cold water supply pipes and fittings','m','A57'],
+ ['pipe',10,'PVC DWV soil and waste pipes 50 to 100 mm and fittings','m','A58'],
+ ['pipe',10,'Builder’s work in connection with plumbing installation','item',''],
+ ['pipe',10,'Test the whole plumbing installation','item',''],
+ ['tank',10,'Water storage tank installed','nr','A59'],
+ ['septic',10,'Septic tank and soak-away / absorption pit','nr','A60'],
+ ['mh',10,'Manhole complete with cover','nr',''],
+ ['mh',10,'Trapped gully','nr',''],
+ ['grease',10,'Grease trap','nr',''],
+ ['fire',10,'Fire extinguisher, dry chemical','nr','A71'],
+ ['fire',10,'Smoke detector','nr',''],
+ ['elec',11,'Lighting point complete with conduit, wiring and switch','nr','A61'],
+ ['elec',11,'110 V duplex convenience outlet point complete','nr','A62'],
+ ['elec',11,'220 V outlet point complete','nr','A62'],
+ ['elec',11,'1200 mm LED light fixture complete','nr','A63'],
+ ['elec',11,'Panel board with circuit breakers','nr','A64'],
+ ['elec',11,'Copper earth rod and pothead','nr',''],
+ ['elec',11,'Builder’s work in connection with electrical installation','item',''],
+ ['elec',11,'Test the whole electrical installation','item',''],
+ ['elec',11,'Connect electrical supply from meter to building','item',''],
+ ['alarm',11,'Fire alarm system complete with panel, detectors and sounders','item',''],
+ ['solar',11,'Solar power system complete','item',''],
+ ['fence',12,'Chain-link fence 1800 mm high on 50 mm galvanised posts at 3000 mm centres','m','A69'],
+ ['fence',12,'Double-leaf vehicle gate with locking device','nr',''],
+ ['fence',12,'Pedestrian gate','nr',''],
+ ['pave',12,'Shape and compact formation to line, grade and cross falls','m2',''],
+ ['pave',12,'Imported granular base compacted in layers not exceeding 150 mm','m2','A66'],
+ ['pave',12,'Prime coat to prepared base','m2',''],
+ ['pave',12,'38 mm asphaltic concrete wearing course, machine laid','m2','A65'],
+ ['pave',12,'Precast concrete kerb bedded and jointed','m','A67'],
+ ['walk',12,'Concrete walkway / ramp 100 mm thick with mesh, broom finish','m2',''],
+ ['rail',12,'Galvanised pipe balustrade / handrail','m',''],
+ ['drain',12,'Concrete U-drain cast in situ','m','A68'],
+ ['retain',12,'Retaining wall: 200 mm block walling, cores filled, on reinforced concrete footing','m2','A38'],
+ ['retain',12,'Weep holes 100 mm PVC with crushed stone and geotextile','nr','']];
+// what a new-build line asks for → which kinds of work
+const NB_RE=[[/site clear|clear(ing)? (the )?site|reduce levels?/,['site']],[/excavat|foundation|footing|substructure|hardcore|termite|ground slab|blinding|floor slab|concrete bed/,['sub']],
+ [/column|beam|lintel|stiffener|frame|reinforced concrete|\bconcrete\b(?!.*(walk|drain|pav|bed|floor))/,['frame']],[/suspended slab|upper floor|first floor|two[- ]stor|2[- ]stor|roof slab|concrete roof/,['slab']],
+ [/block ?work|block walls?|\bwalls?\b(?!.*(retain|fenc))|masonry/,['wall']],[/partition|drywall/,['part']],
+ [/roof slab|concrete roof|waterproof|membrane/,['rslab']],[/zinc|timber roof|metal roof|roof sheet|rafter|purlin|fascia|gutter|\broof(ing)?\b(?!\s*slab)/,['@roof']],
+ [/windows?|louvre|jalousie|glaz/,['win']],[/\bdoors?\b/,['door']],[/burglar|grill/,['burg']],
+ [/plaster|render/,['rend']],[/paint|decorat/,['paint']],[/til(e|es|ing)|floor finish/,['floor','tile']],[/screed/,['floor']],[/ceiling/,['ceil']],[/white ?board|pin ?board|chalk ?board/,['board']],
+ [/\bwcs?\b|water closets?|toilets?|bathroom|washroom|sanitary/,['wc','pipe']],[/basins?/,['basin']],[/urinals?/,['urinal']],[/sinks?/,['sink']],[/shower/,['shower']],[/water tank|storage tank/,['tank']],[/septic|soak|absorption/,['septic','mh']],
+ [/plumb|pipe|water supply/,['pipe']],[/sewer|manhole|gully/,['mh']],[/grease/,['grease']],[/fire extinguish|smoke/,['fire']],[/fire alarm/,['alarm']],[/solar|pv\b|photovoltaic/,['solar']],
+ [/electric|lighting|lights?\b|sockets?|power|wiring|outlets?/,['elec']],[/fenc|gate/,['fence']],[/pav|car ?park|parking|driveway|asphalt|road/,['pave']],[/walkway|ramp|corridor|covered way/,['walk']],
+ [/rail|balustrad/,['rail']],[/drain(?!.*(pipe|roof))|culvert/,['drain']],[/retaining/,['retain']]];
+function nbQty(lc,desc,unit){const u=normU(unit);if(u==='nr'){const w=String(desc).toLowerCase().match(/\b(water closet|basin|urinal|sink|shower|door|window|tank|lighting point|outlet|fixture|panel|extinguisher|whiteboard|gate)/);
+  const key={'water closet':'(?:wc|water closet|toilet)','lighting point':'(?:light(?:ing)? points?|lights?)','fixture':'(?:light fixtures?|fixtures?)','whiteboard':'(?:white ?boards?)'}[w&&w[1]]||(w&&w[1]);
+  if(w){const m=lc.match(new RegExp('\\b(\\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\\s+(?:[a-z]+\\s+)?'+key+'s?\\b'));if(m)return NUMW[m[1]]||+m[1]}}
+ if(u==='m'&&/fence|kerb|walkway|balustrade|u-drain/.test(String(desc).toLowerCase())){const m=lc.match(/\b(\d+(?:\.\d+)?)\s*(m|metres?|meters?|lm)\b(?!\s*(2|3|²|³))/);if(m)return +m[1]}
+ if(u==='m2'&&/asphalt|walkway|formation|granular/.test(String(desc).toLowerCase())){const m=lc.match(/\b(\d+(?:\.\d+)?)\s*(m2|m²|sq\.? ?m|square met)/);if(m)return +m[1]}return ''}
+// roof type for a whole new building: zinc/timber if the scope says so, otherwise a concrete roof slab (as GOJ school blocks are built)
+const nbRoof=all=>/zinc|timber roof|metal roof|roof sheet|alu-?zinc|rafter|purlin/.test(all||'')?'rzinc':'rslab';
+function nbLines(lc,all){const tags=new Set(),roof=nbRoof((all||'')+' '+lc);
+ const whole=/\b(construct(?:ion of)?|build(?:ing of)?|erect(?:ion of)?|put up)\s+(?:an?\s+|the\s+)?(?:new\s+)?(?:\d+\s*-?\s*)?(?:[a-z-]+\s+){0,2}(classroom|building|block(?!\s*(?:work|walls?|walling))|canteen|toilet|sanitary|library|lab(?:oratory)?|office|cottage|hall|house|dormitory|extension|tuck shop)s?\b/.test(lc);
+ if(whole){['sub','frame','wall',roof,'win','door','rend','floor','tile','paint','elec'].forEach(t=>tags.add(t));if(roof==='rslab')tags.add('slab');
+  if(/toilet|sanitary|bathroom|washroom/.test(lc))['wc','basin','acc','pipe','wtile'].forEach(t=>tags.add(t));
+  if(/classroom|class room/.test(lc))tags.add('board');if(/canteen|kitchen|tuck shop/.test(lc))['sink','grease','pipe','wtile'].forEach(t=>tags.add(t))}
+ NB_RE.forEach(([re,t])=>{if(re.test(lc))t.forEach(x=>tags.add(x==='@roof'?roof:x))});
+ if(tags.has('rslab')&&!whole&&!/membrane|waterproof/.test(lc)&&/roof slab|concrete roof/.test(lc))tags.add('slab');
+ return NB_LIB.filter(l=>tags.has(l[0])).filter((l,i,a)=>a.findIndex(m=>m[2]===l[2])===i).map(l=>[l[2],l[3],nbQty(lc,l[2],l[3]),l[4]||null])}
 // Every line / clause of the listing is kept: it becomes a heading line (its own words) with the work lines it implies under it,
 // or — if nothing is recognised — an item in its own words. Nothing is dropped and nothing is merged away.
 function briefScope(brief,doc,mode){const raw=tidyBrief(String(brief||'')+'\n'+String(doc||'')).replace(/\r/g,'');
@@ -642,7 +762,7 @@ function briefScope(brief,doc,mode){const raw=tidyBrief(String(brief||'')+'\n'+S
    const isNew=allNew||((/\b(construct|erect|build)\b|\bnew\b/.test(lc))&&!/\b(repair|damaged?|leak|crack|remove|strip|demolish|make good)\b/.test(lc));
    for(const [re,fn,key] of WORK){if(!re.test(lc))continue;keys.push(key);if(isNew&&key!=='ac'&&key!=='fridge')continue;if(key==='roof'){if(s.roof)continue;s.roof=true;damaged.add(s.heading)}if(key==='slab')damaged.add(s.heading);gen.push(...fn(lc));
     if(key==='roof'||key==='slab')continue}
-   if(isNew){const nb=nbLines(lc);if(nb.length)gen=gen.concat(nb)}
+   if(isNew){const nb=nbLines(lc,raw.toLowerCase());if(nb.length)gen=gen.concat(nb)}
    else if(/paint/.test(lc))gen.push(['Prepare surfaces and apply paint system','m2']);
    if(/upgrade|refurbish|renovat/.test(lc)&&!gen.length)gen.push(['Prepare and repaint walls and ceilings','m2']);
    if(/damage/.test(lc))damaged.add(s.heading);
@@ -890,7 +1010,7 @@ function durCard(e,c){const d=durEst(c.total,e.ptype);const go=`<button class="b
   <p class="mut" style="font-size:12.5px;margin:6px 0 8px">${d.planned?`Contract periods set on similar jobs: about <b>${d.planned} wks</b>. `:''}${d.over?`Your projects typically ran <b>${d.over>=1?'+':''}${Math.round((d.over-1)*100)}%</b> over their contract period. `:''}${d.base==='planned'?'No actual finish times entered yet — this is based on contract periods only. ':''}${d.n<5?'Few projects so far, so the range is kept wide.':''}</p>
   <div class="row" style="gap:6px"><button class="btn sm pri" data-act="usedur" data-v="${d.p50}">Use ${d.p50} weeks</button><button class="btn sm" data-act="usedur" data-v="${d.p80}">Use ${d.p80} weeks</button>${go}</div></div>`}
 function lumpPrelims(e){let n=0;(e.sections||[]).forEach(s=>(s.items||[]).forEach(it=>{if(it.tl){const q=num(e.dur)&&durQty(it,e)!=null?durQty(it,e):num(it.qty);toLump(it,q,e);n++}}));return n}
-function fromTemplate(key){const T=TEMPLATES[key];if(!T)return[];return T.bills.map(([name,list])=>{let k=0;const items=list.map(x=>{const[id,q]=Array.isArray(x)?x:[x,0];const a=AM[id];if(!a)return null;
+function fromTemplate(key){const T=TEMPLATES[key];if(!T)return[];return T.bills.map(([name,list])=>{let k=0;const items=list.flatMap(x=>typeof x==='string'&&x.startsWith('NB:')?NB_LIB.filter(l=>l[0]===x.slice(3)).map(l=>({nb:l})):[x]).map(x=>{if(x.nb){const l=x.nb;return newItem({ref:String.fromCharCode(65+(k++%26)),desc:l[2],unit:l[3],qty:0,asm:l[4]&&AM[l[4]]?l[4]:null})}const[id,q]=Array.isArray(x)?x:[x,0];const a=AM[id];if(!a)return null;
   const it=newItem({ref:String.fromCharCode(65+(k++%26)),desc:a.name,unit:a.unit,qty:q,asm:a.id});return /Preliminaries/.test(name)?toLump(it,q,null):it}).filter(Boolean);
  if(/Provisional/.test(name))items.push(newItem({ref:'A',desc:'Provisional sum for unforeseen works',unit:'sum',qty:1,rate:0,kind:'ps'}),newItem({ref:'B',desc:'Prime cost sum for specialist supply (e.g. water tank & pump)',unit:'sum',qty:1,rate:0,kind:'pc'}));
  return{id:uid(),name,items}})}
@@ -1919,7 +2039,7 @@ document.addEventListener('keydown',ev=>{if(!$('#modal').hidden)return;const inF
 let RW;window.addEventListener('resize',()=>{clearTimeout(RW);RW=setTimeout(()=>{if(VIEW==='tk'&&TK.zoom===0)render()},200)});
 
 /* ---------- self-update (hosted copy checks for a newer version) ---------- */
-const APPVER='20261213014103';let UPD=null;
+const APPVER='20261213021440';let UPD=null;
 async function checkUpdate(){if(!STANDALONE||!/^https?:$/.test(location.protocol)||UPD)return;
  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(new RegExp('const APP'+'VER=.([0-9]+).'));
   if(m&&m[1]!==APPVER&&m[1]!=='dev'){UPD=m[1];if(document.hidden){location.replace(location.pathname+'?v='+UPD);return}
@@ -1975,7 +2095,7 @@ const HELP=[
 ['Alternatives (design changes and options)',`<p>On a section, click <b>Make alternative</b>. Choose whether it <b>replaces</b> that bill if chosen (e.g. concrete roof instead of zinc) or is an <b>extra option</b> on top (e.g. add a covered walkway). Price it like any bill. Switch it in or out at any time — the Summary and printed bills show exactly what it adds or omits.</p>`],
 ['Takeoff — measuring from drawings',`<ol><li>Open the <b>Takeoff</b> screen and click <b>Add drawing</b> (PDF or picture). Use ‹ › to change pages and <b>Fit</b> to see the whole sheet.</li><li><b>Calibrate</b> each page first: click two points whose real distance you know (e.g. a dimensioned wall) and type that length.</li><li>Measure with <b>Length</b>, <b>Area</b>, <b>Count</b> or <b>Wall</b> (wall length × height, minus doors and windows). Click points on the drawing, then <b>Finish (Enter)</b>; <b>Cancel (Esc)</b> abandons it.</li><li><b>Auto-count</b>: draw a box around one symbol (e.g. a light fitting) and TALLYMARK finds the matching ones.</li><li>Link each measurement to a bill item so its quantity follows the drawing.</li><li>New drawing revision? <b>Compare revision</b> lays the new one over the old and highlights what changed.</li></ol><p>Drawings are saved on the computer they were added on. To also keep them in the cloud, run the drawing-storage SQL once (Settings → Cloud &amp; data).</p>`],
 ['Summary — markups, totals and revisions',`<ul><li><b>Project</b>: floor area (gives cost per m²), <b>contract duration</b> in weeks (used for the cash-flow forecast), and the mode.</li><li><b>Markups</b>: preliminaries %, overheads %, profit %, contingency %, bonds &amp; insurance %, GCT %. <b>General contingency</b> is added to the project cost on its own line — never put it in the bill as an item. Choose <b>Sum (J$)</b> for a plain amount or <b>% of cost</b>. New estimates start at the % in <b>Settings → Defaults</b>. They are applied in that order. Contractor profit is normally 20–35% <i>after</i> all costs are worked out.</li><li><b>What-if prices</b>: raise or lower labour, materials, plant or subcontract by a % to test the effect.</li><li><b>Cash-flow forecast</b>: month-by-month spend (needs the duration).</li><li><b>Save revision</b> keeps a snapshot so you can see how the price moved. <b>Freeze pricing</b> locks the rates so later Cost library changes don’t alter this estimate.</li></ul>`],
-['Scope of works & measurements',`<p>Open an estimate and click <b>Scope &amp; measurements</b> in the sidebar. It has three parts:</p><ol><li><b>Scope of works</b> — add the site report or an existing scope (Word, PDF or text) and write a short brief or a listing (one item per line), set <b>Type of work</b> (repair/renovation or new building — or leave it to be worked out from the wording), then click <b>Draft the scope of works</b>. Every line of a listing is kept in your own words with its work lines under it. For a <b>new building</b> the work lines come from the New building bills (substructure, frame, walling, roofing, doors &amp; windows, finishes, plumbing, electrical) with their rate build-ups; for <b>repairs</b> they are repair lines (strip off, cut out and make good, replace…). A first line such as “Construction of new 2 classroom block” names the building for the lines below it. If your document is already a scope with work packages and bullets, its structure is kept. Edit the sections and lines, the assumptions, exclusions and site checks. <b>Download scope as Word</b> gives you the document; <b>Put this scope into the bill</b> sends every line to the bill it belongs in (demolitions, substructure, concrete, walling, roofing, doors &amp; windows, finishes, plumbing, electrical, external works), skips lines already in the bill, and prices them.</li><li><b>Site measurements</b> — upload the measurement sheet (Excel/CSV with ITEM, SIZE, UNIT, AMOUNT). Feet and mm become metres; floor areas, walls net of doors and windows, concrete volumes, steel and formwork are calculated by formula, each with its working. <b>Build bills from these quantities</b> adds them as bill items; <b>Fill blank quantities in my bill</b> puts them into matching lines you already have. Fix a row on the sheet and click <b>Calculate quantities</b> again — every bill line that came from the sheet updates to the new figure. The <b>No.</b> column multiplies the row (e.g. a floor area with No. 10 is counted ten times).</li><li><b>Fill gaps from past jobs</b> — for lines still blank, borrow quantities in proportion to floor area, or scale them from one similar past job. Every borrowed quantity carries a note saying where it came from. It also tells you if the bill’s cost per m² looks too low or too high against your past jobs.</li></ol>`],
+['Scope of works & measurements',`<p>Open an estimate and click <b>Scope &amp; measurements</b> in the sidebar. It has three parts:</p><ol><li><b>Scope of works</b> — add the site report or an existing scope (Word, PDF or text) and write a short brief or a listing (one item per line), set <b>Type of work</b> (repair/renovation or new building — or leave it to be worked out from the wording), then click <b>Draft the scope of works</b>. Every line of a listing is kept in your own words with its work lines under it. For a <b>new building</b> the work lines are measured the way GOJ school BQs measure new work: excavation, concrete, reinforcement and formwork for the foundations and frame, block walling, the roof (a concrete roof slab with screed and membrane, or a timber and zinc roof when the scope mentions zinc or timber), doors and windows, rendering, screed, tiles and paint, then plumbing and electrical. A “construct new … block” line gets the whole building; a toilet block adds WCs, basins and wall tiles, a classroom block adds whiteboards. Numbers in the line (“4 WCs”, “80 m fence”) become quantities. Lines price from their build-up, or from the Rate bank; for <b>repairs</b> they are repair lines (strip off, cut out and make good, replace…). A first line such as “Construction of new 2 classroom block” names the building for the lines below it. If your document is already a scope with work packages and bullets, its structure is kept. Edit the sections and lines, the assumptions, exclusions and site checks. <b>Download scope as Word</b> gives you the document; <b>Put this scope into the bill</b> sends every line to the bill it belongs in (demolitions, substructure, concrete, walling, roofing, doors &amp; windows, finishes, plumbing, electrical, external works), skips lines already in the bill, and prices them.</li><li><b>Site measurements</b> — upload the measurement sheet (Excel/CSV with ITEM, SIZE, UNIT, AMOUNT). Feet and mm become metres; floor areas, walls net of doors and windows, concrete volumes, steel and formwork are calculated by formula, each with its working. <b>Build bills from these quantities</b> adds them as bill items; <b>Fill blank quantities in my bill</b> puts them into matching lines you already have. Fix a row on the sheet and click <b>Calculate quantities</b> again — every bill line that came from the sheet updates to the new figure. The <b>No.</b> column multiplies the row (e.g. a floor area with No. 10 is counted ten times).</li><li><b>Fill gaps from past jobs</b> — for lines still blank, borrow quantities in proportion to floor area, or scale them from one similar past job. Every borrowed quantity carries a note saying where it came from. It also tells you if the bill’s cost per m² looks too low or too high against your past jobs.</li></ol>`],
 ['Bill order, duplicates and Tidy bill',`<ul><li><b>With a scope of works, the scope sets the layout.</b> Each work package in your scope becomes a bill, in the scope’s own order, between Preliminaries (first) and Provisional sums (last). Measured quantities go into the scope bill that covers that work; anything the scope doesn’t cover gets its own bill. Standard bills with no quantities give way to the scope’s bills, and <b>Add standard bills</b> then only adds Preliminaries and Provisional sums.</li><li><b>Without a scope</b>, bills follow building order:</li><li>Lines from measurements or standard bills go to the bill they belong in: Preliminaries, Demolitions, Site works, Substructure, Concrete/frame, Walling, Roofing, Doors &amp; windows, Finishes, Plumbing, Electrical, External works, Provisional sums last.</li><li>A line already in the bill is not added twice — its quantity is filled in instead. Different sizes (e.g. windows 1200×1200 and 600×600) stay as separate lines.</li><li><b>Add standard bills</b> after a scope or measurement sheet adds only the bills the job needs (plus Preliminaries and Provisional sums).</li><li><b>Tidy bill</b> (bill toolbar) puts an existing bill in order, folds stray bills into the right ones, merges duplicates and renumbers Bill 1, Bill 2…</li><li>Contingency never goes in the bill — it is moved to the Summary automatically. Provisional sums can be a line inside any bill or in the Provisional sums bill.</li></ul>`],
 ['Past jobs',`<p>Cost library → <b>Past jobs</b> lists every project in your Rate bank. Import past priced BQs <b>with the Quantity column selected</b> so TALLYMARK learns how much of each item a building needs per m² of floor. Add each job’s floor area if you know it (otherwise it is worked out from the BQ’s floor lines) and its type of work.</p>`],
 ['Checking a contractor’s BQ',`<p>Import the contractor’s priced BQ (Excel or PDF), then click <b>Check contractor’s BQ</b> in the bill toolbar. <b>First, the arithmetic</b> of the BQ exactly as printed: every line (quantity × rate = amount), every page total (“Carried to summary”), each General Summary entry against its page, and the grand total — with every error listed and the difference shown. <b>Then the rates</b>: Every rate is compared with the middle of the matching real rates in your Rate bank — or, where there are none, your build-up plus normal overheads &amp; profit — and marked <b>Fair</b>, <b>High</b> or <b>Low</b> (fair = within the tolerance set on the Summary, 20% unless changed). You see how much each high or low rate adds to or takes off the total, the totals over and under, and you can export the whole check to Excel. Lump sums and provisional/PC sums are listed but can’t be judged by rate. Arithmetic slips (quantity × rate ≠ amount) are listed when the BQ is imported.</p>`],
