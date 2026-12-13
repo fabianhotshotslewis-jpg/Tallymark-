@@ -5,7 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 // The repository was renamed from Forge to Tallymark; the old address is kept as a fallback.
-const REMOTE_URLS = ['https://raw.githubusercontent.com/fabianhotshotslewis-jpg/Tallymark/main/index.html', 'https://raw.githubusercontent.com/fabianhotshotslewis-jpg/Forge/main/index.html'];
+const REMOTE_URLS = ['https://raw.githubusercontent.com/fabianhotshotslewis-jpg/Tallymark/main/index.html', 'https://raw.githubusercontent.com/fabianhotshotslewis-jpg/Tallymark-/main/index.html', 'https://raw.githubusercontent.com/fabianhotshotslewis-jpg/Forge/main/index.html'];
 const REMOTE_URL = REMOTE_URLS[0];
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
