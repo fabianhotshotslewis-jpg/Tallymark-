@@ -1049,12 +1049,12 @@ function engCheck(e){const F=[],L=[];e.sections.forEach(s=>s.items.forEach(it=>{
  if(conc>0&&kg>0){const r=kg/conc;add(r<50||r>260?'warn':'ok',`Reinforcement ${qf(rnd(kg,0))} kg in ${qf(rnd(conc,2))} m³ of reinforced concrete = <b>${rnd(r,0)} kg/m³</b>. Typical: 60–250 kg/m³ depending on the member.`,'Engineering data')}
  else if(conc>0&&!kg)add('warn',`${qf(rnd(conc,2))} m³ of reinforced concrete but no reinforcement (kg) lines.`,'ACI 318 Ch. 20, 25');
  if(conc>0&&!has(/formwork|shutter/))add('warn','Concrete lines but no formwork lines.','Engineering data');
- L.filter(x=>/1:2:4/.test(x.d)&&/(2[5-9]|3\d)\s*(mpa|n\/mm)/.test(x.d)).forEach(x=>add('warn',`“${esc(x.it.desc)}” — a 1:2:4 mix gives about 20–21 MPa, not the strength stated.`,'Engineering data'));
- L.filter(x=>/1:1\.5:3|1:1:2/.test(x.d)&&/\b(1\d|20|21)\s*(mpa|n\/mm)/.test(x.d)).forEach(x=>add('warn',`“${esc(x.it.desc)}” — mix and strength don’t agree.`,'Engineering data'));
+ {const q=L.filter(x=>/1:2:4/.test(x.d)&&/(2[5-9]|3\d)\s*(mpa|n\/mm)/.test(x.d));if(q.length)add('warn',`${q.length} line${q.length>1?'s':''} state a 1:2:4 mix with a strength of 25 MPa or more — a 1:2:4 mix gives about 20–21 MPa. First: “${esc(q[0].it.desc)}”.`,'Engineering data')}
+ {const q=L.filter(x=>/1:1\.5:3|1:1:2/.test(x.d)&&/\b(1\d|20|21)\s*(mpa|n\/mm)/.test(x.d));if(q.length)add('warn',`${q.length} line${q.length>1?'s':''} where the mix and strength don’t agree. First: “${esc(q[0].it.desc)}”.`,'Engineering data')}
  // block walls
  const bw=sum(x=>x.u==='m2'&&/block ?(wall|work)/.test(x.d)),bwk=sum(x=>x.u==='kg'&&/block ?wall|blockwork/.test(x.d));
  if(bw>0&&bwk>0){const r=bwk/bw;add(r<2||r>6?'warn':'ok',`Block wall reinforcement ${rnd(r,2)} kg/m² of wall (12 mm @ 400 + 10 mm @ 600 ≈ 3.25 kg/m²).`,'TMS 402/602')}
- L.filter(x=>/\b(100|4")\s*mm?\s*(thick )?block/.test(x.d)&&!/partition/.test(x.d)).forEach(x=>add('info',`“${esc(x.it.desc)}” — MoEY asks for block walls at least 150 mm (6") thick.`,'MoEY §4.10'));
+ {const q=L.filter(x=>/\b(100|4")\s*mm?\s*(thick )?block/.test(x.d)&&!/partition/.test(x.d));if(q.length)add('info',`${q.length} line${q.length>1?'s':''} with 100 mm block walls — MoEY asks for block walls at least 150 mm (6") thick.`,'MoEY §4.10')}
  // finishes
  const rend=sum(x=>x.u==='m2'&&/render|plaster/.test(x.d)&&!/hack/.test(x.d)),pnt=sum(x=>x.u==='m2'&&/paint|emulsion/.test(x.d)&&!/door|metal|oil/.test(x.d));
  if(rend>0&&pnt>0&&pnt<rend*.8)add('warn',`Paint (${qf(rnd(pnt,1))} m²) is well below rendering (${qf(rnd(rend,1))} m²) — rendered surfaces are normally painted.`,'Engineering data');
@@ -1142,11 +1142,11 @@ const ROOMT={
   ['Privacy hardware on stalls (occupied/vacant)',/privacy|indicator|occupied/,['Stall privacy lock with occupied / vacant indicator','nr',n=>Math.ceil(n/35)]],
   ['Bathroom lockset with master key',/lockset|lock set|lever lock/,['Bathroom lockset, lever handle, master keyed, stainless steel','nr',()=>1]],
   ['Wall tiles to top of stall partitions',/wall til|ceramic wall|tiles? to walls/,['Ceramic wall tiles to top of toilet partitions','m2',()=>0]],
-  'drain','gfci','vent','floor'],notes:['Lighting controlled by occupancy sensors.','Shower stalls for games areas: about 5 per 120 students.']},
+  'drain','gfci','vent'],notes:['Lighting controlled by occupancy sensors.','Shower stalls for games areas: about 5 per 120 students.']},
  sttoil:{l:'Staff restroom',m:/staff.*(toilet|restroom|bathroom|wc)|teacher.*(toilet|restroom)/,ref:'MoEY §5.4 Staff Restroom',area:6.7,req:[
   ['2 WCs',/\bwc\b|water closet|toilet suite/,['Water closet suite complete','nr',()=>2],()=>2],['1 wash basin',/basin|lavatory/,['Wash hand basin complete','nr',()=>1]],
   ['Soap dispenser, paper holder, mirror, towel dispenser',/soap|paper holder|mirror|towel/,['Toilet accessories: soap dispenser, paper holders, mirror, paper towel dispenser','item',()=>1]],
-  ['Bathroom lockset with master key',/lockset|lock set|lever lock/,['Bathroom lockset, lever handle, master keyed, stainless steel','nr',()=>1]],'drain','gfci','vent','floor'],notes:['Stalls 900 × 1500 mm.']},
+  ['Bathroom lockset with master key',/lockset|lock set|lever lock/,['Bathroom lockset, lever handle, master keyed, stainless steel','nr',()=>1]],'drain','gfci','vent'],notes:['Stalls 900 × 1500 mm.']},
  kit:{l:'Kitchen / food preparation',m:/kitchen|canteen|food prep|tuck shop|cafeteria/,ref:'MoEY §5.5 Food Preparation Area',area:14.5,req:['drain','gfci',
   ['Insect screens to windows',/insect|fly screen|mesh screen/,['Insect screens to windows','m2',()=>0]],['Storeroom lockset',/lockset|lock set/,['Storeroom lockset','nr',()=>1]],
   ['Fire suppression',/suppress|extinguish|fire blanket/,['Fire extinguisher and fire blanket','nr',()=>2],()=>1],['Floor: epoxy, quarry tile or safety vinyl',/epoxy|quarry|vinyl|resin/,['Quarry tile or epoxy floor finish, anti-slip','m2',(n,a)=>a]],'fa','cctv'],notes:['GFCI outlets for refrigerators and freezers; kitchen floor falls about 1/8" per foot to drains.']},
@@ -1164,12 +1164,12 @@ const roomOf=s=>s.room==='none'?'':(s.room||roomGuess(s));
 function roomCheck(e,s){const T=ROOMT[roomOf(s)];if(!T)return null;const n=num(s.roomN)||T.n||0,a=num(s.roomA);
  const L=s.items.filter(it=>!it.hd&&!it.kind&&!/\b(remove|strip|take down|demolish|dismantle|cart away)\b/i.test(it.desc||'')).map(it=>({d:String(it.desc||'').toLowerCase(),q:num(itemQty(it,e)),u:normU(it.unit)}));
  const out=[];
- T.req.forEach(r=>{if(typeof r==='string')r=RQ[r];const[what,re,line,need,wt]=r;const hits=L.filter(x=>re.test(x.d));
+ T.req.forEach(r=>{const ck=typeof r==='string'?r:'';if(ck)r=RQ[r];const[what,re,line,need,wt]=r;const hits=L.filter(x=>re.test(x.d));
   const cnt=hits.filter(x=>x.u==='nr'||x.u==='item'),have=cnt.reduce((t,x)=>t+x.q*(wt?wt(x.d):1),0),want=need?need(n):0,unm=hits.length&&!have&&cnt.length===hits.length;
   const ok=hits.length&&(!want||unm||have>=want-1e-9);
   // ceramic floor tile in a room that wants epoxy/vinyl
   const bad=re===RQ.floor[1]&&!hits.length&&L.some(x=>/ceramic|porcelain/.test(x.d)&&/floor|til/.test(x.d));
-  out.push({what,ok,unm,have,want,line:[line[0],line[1],line[2](n,a)],bad})});
+  out.push({ck,what,ok,unm,have,want,line:[line[0],line[1],line[2](n,a)],bad})});
  const areaMsg=(T.area||T.per)&&a?(()=>{const min=Math.max(T.area||0,T.per&&n?T.per*n:0);return{ok:a>=min-1e-6,msg:`Room area ${qf(a)} m² — minimum ${qf(rnd(min,1))} m²${T.per&&n?` (${T.per} m² per ${T.nl?T.nl.toLowerCase().replace(/s$/,''):'person'} × ${n})`:''}`}})():null;
  return{T,n,a,out,areaMsg}}
 function roomAdd(eid,sid){const e=ESTS[eid];if(!e)return;const s=e.sections.find(x=>x.id===sid);const R=roomCheck(e,s);if(!R)return;let k=0;
@@ -1179,10 +1179,18 @@ function roomHTML(e){const secs=e.sections.filter(s=>!/prelim|provisional|contin
  const opt=s=>{const g=roomGuess(s),cur=s.room||'';return `<select data-k="room" data-e="${e.id}" data-s="${s.id}" data-f="room"><option value="" ${!cur?'selected':''}>${g?`Auto: ${esc(ROOMT[g].l)}`:'— not a room —'}</option>${Object.entries(ROOMT).map(([k,t])=>`<option value="${k}" ${cur===k?'selected':''}>${esc(t.l)}</option>`).join('')}<option value="none" ${cur==='none'?'selected':''}>Not a room (don’t check)</option></select>`};
  let h=`<h2>Rooms in this estimate</h2><p class="mut" style="margin-top:0">Set what each bill section is. TALLYMARK guesses from the heading; change it if it’s wrong. Enter the number of workstations or students and the room area to check sizes and counts.</p>
  <div class="scroll"><table class="mt"><thead><tr><th>Bill section</th><th>Room type</th><th class="num">Students / stations</th><th class="num">Room area m²</th></tr></thead><tbody>${secs.map(s=>{const T=ROOMT[roomOf(s)];return `<tr><td><b>${esc(s.name)}</b></td><td>${opt(s)}</td><td class="num">${T&&T.nl?`<input data-k="room" data-e="${e.id}" data-s="${s.id}" data-f="roomN" value="${esc(s.roomN||'')}" placeholder="${T.n}" inputmode="numeric" style="width:90px">`:''}</td><td class="num">${T?`<input data-k="room" data-e="${e.id}" data-s="${s.id}" data-f="roomA" value="${esc(s.roomA||'')}" inputmode="decimal" style="width:90px">`:''}</td></tr>`}).join('')}</tbody></table></div>`;
- secs.forEach(s=>{const R=roomCheck(e,s);if(!R)return;const miss=R.out.filter(x=>!x.ok).length;
-  h+=`<div class="box" style="margin-top:14px"><div class="row" style="gap:10px;flex-wrap:wrap"><b class="grow">${esc(s.name)} — ${esc(R.T.l)}</b><span class="mut" style="font-size:13px">${esc(R.T.ref)}</span>${miss?`<button class="btn pri" data-act="roomadd" data-e="${e.id}" data-s="${s.id}">Add ${miss} missing line${miss>1?'s':''}</button>`:''}</div>
-  <table class="mt" style="margin-top:8px"><tbody>${R.areaMsg?`<tr><td style="width:70px">${R.areaMsg.ok?'<span style="color:var(--ok)">OK</span>':'<span class="unp">Check</span>'}</td><td>${R.areaMsg.msg}</td></tr>`:''}${R.out.map(x=>`<tr><td style="width:70px">${x.ok?'<span style="color:var(--ok)">OK</span>':'<span class="unp">Missing</span>'}</td><td>${esc(x.what)}${x.want?` <span class="mut">— need ${qf(rnd(x.want,1))}, ${x.unm?'<span class="unp">quantity not entered yet</span>':`bill has ${qf(rnd(x.have,1))}`}</span>`:''}${x.bad?' <span class="unp">— bill has ceramic/porcelain floor tile</span>':''}</td></tr>`).join('')}
-  ${(R.T.notes||[]).map(n=>`<tr><td><span class="chip">Note</span></td><td class="mut">${esc(n)}</td></tr>`).join('')}</tbody></table></div>`});
+ const RS=secs.map(s=>({s,R:roomCheck(e,s)})).filter(x=>x.R);if(!RS.length)return h;
+ const st=x=>x.ok?'<span style="color:var(--ok)">OK</span>':'<span class="unp">Missing</span>';
+ const row=x=>`<tr><td style="width:70px">${st(x)}</td><td>${esc(x.what)}${x.want?` <span class="mut">— need ${qf(rnd(x.want,1))}, ${x.unm?'<span class="unp">quantity not entered yet</span>':`bill has ${qf(rnd(x.have,1))}`}</span>`:''}${x.bad?' <span class="unp">— bill has ceramic/porcelain floor tile</span>':''}</td></tr>`;
+ // items every room needs (fire alarm, cameras, PA, floor, paint…) are shown once, with the rooms that lack them
+ const common={};RS.forEach(({s,R})=>R.out.filter(x=>x.ck).forEach(x=>{const c=common[x.ck]=common[x.ck]||{what:x.what,miss:[],ok:0,bad:[]};if(x.ok)c.ok++;else if(x.bad)c.bad.push(s.name);else c.miss.push(s.name)}));
+ const ck=Object.values(common);
+ if(ck.length)h+=`<div class="box" style="margin-top:14px"><b>Every room</b> <span class="mut" style="font-size:13px">— items the Ministry asks for in each room</span><table class="mt" style="margin-top:8px"><tbody>${ck.map(c=>`<tr><td style="width:70px">${c.miss.length||c.bad.length?'<span class="unp">Missing</span>':'<span style="color:var(--ok)">OK</span>'}</td><td>${esc(c.what)}${c.miss.length?` <span class="mut">— not in: ${c.miss.map(esc).join(', ')}</span>`:''}${c.bad.length?` <span class="unp">— ceramic/porcelain tile in: ${c.bad.map(esc).join(', ')}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+ const seenNotes=new Set();
+ RS.forEach(({s,R})=>{const own=R.out.filter(x=>!x.ck),miss=R.out.filter(x=>!x.ok).length,notes=(R.T.notes||[]).filter(n=>!seenNotes.has(n));notes.forEach(n=>seenNotes.add(n));
+  h+=`<div class="box" style="margin-top:14px"><div class="row" style="gap:10px;flex-wrap:wrap"><b class="grow">${esc(s.name)} — ${esc(R.T.l)}</b><span class="mut" style="font-size:13px">${esc(R.T.ref)}</span>${miss?`<button class="btn pri" data-act="roomadd" data-e="${e.id}" data-s="${s.id}" title="Adds this room’s missing items, including the every-room items it lacks">Add ${miss} missing line${miss>1?'s':''}</button>`:''}</div>
+  <table class="mt" style="margin-top:8px"><tbody>${R.areaMsg?`<tr><td style="width:70px">${R.areaMsg.ok?'<span style="color:var(--ok)">OK</span>':'<span class="unp">Check</span>'}</td><td>${R.areaMsg.msg}</td></tr>`:''}${own.length?own.map(row).join(''):'<tr><td colspan="2" class="mut">No items specific to this room — see Every room above.</td></tr>'}
+  ${notes.map(n=>`<tr><td><span class="chip">Note</span></td><td class="mut">${esc(n)}</td></tr>`).join('')}</tbody></table></div>`});
  return h}
 function vEng(){const E=eng(),T=(k,l)=>`<button class="btn ${ENGTAB===k?'pri':''}" data-act="engtab" data-t="${k}">${l}</button>`;
  let h=`<section class="band"><h1 style="font-size:clamp(30px,4.5vw,44px);margin:0 0 6px">Engineering library</h1>
@@ -2324,7 +2332,7 @@ document.addEventListener('keydown',ev=>{if(!$('#modal').hidden)return;const inF
 let RW;window.addEventListener('resize',()=>{clearTimeout(RW);RW=setTimeout(()=>{if(VIEW==='tk'&&TK.zoom===0)render()},200)});
 
 /* ---------- self-update (hosted copy checks for a newer version) ---------- */
-const APPVER='20261213033337';let UPD=null;
+const APPVER='20261213040807';let UPD=null;
 async function checkUpdate(){if(!STANDALONE||!/^https?:$/.test(location.protocol)||UPD)return;
  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(new RegExp('const APP'+'VER=.([0-9]+).'));
   if(m&&m[1]!==APPVER&&m[1]!=='dev'){UPD=m[1];if(document.hidden){location.replace(location.pathname+'?v='+UPD);return}
