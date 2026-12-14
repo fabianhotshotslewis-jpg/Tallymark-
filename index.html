@@ -96,6 +96,11 @@ table.bq{width:100%;border-collapse:collapse;min-width:1020px}
 .bq td{padding:2px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
 .bq td input{border-color:transparent;background:transparent;min-height:36px;padding:6px}
 .bq td input:hover{border-color:var(--line)}.bq td input:focus{border-color:var(--acc);background:var(--bg)}
+.bq td textarea.dsc{display:block;border-color:transparent;background:transparent;min-height:36px;padding:6px;resize:none;overflow:hidden;line-height:1.35;white-space:pre-wrap;field-sizing:content}
+.bq td textarea.dsc:hover{border-color:var(--line)}
+.bq td textarea.dsc:focus{border-color:var(--acc);background:var(--bg)}
+.bq tr:not(.hd) td:nth-child(2){width:42%;min-width:300px}
+.bq tr:not(.hd) td:nth-child(4) input{min-width:58px}
 .bq .c-ref{width:56px}.bq .c-q{width:92px}.bq .c-u{width:62px}.bq .c-r{width:140px}.bq .c-a{width:132px}.bq .c-m{width:76px}.bq .c-k{width:96px}.bq .c-x{width:112px}
 .bq input.n{text-align:right}.cur{color:var(--mut);margin-right:2px;font-weight:400}.rwrap{display:flex;align-items:center;gap:2px}.rwrap .cur{padding-left:4px}.rwrap input{flex:1;min-width:0}
 .bq tr.hd td{font-style:italic;color:var(--mut)}
@@ -1544,7 +1549,7 @@ function vWS(e){const c=calc(e);const f=FILTER.toLowerCase();
     if(r.hd)return `<tr class="hd"><td><input data-k="it" ${k} data-f="ref" data-fk="r${it.id}" value="${esc(it.ref)}"></td><td colspan="${e.mode==='qs'?6:7}"><input data-k="it" ${k} data-f="desc" data-fk="d${it.id}" value="${esc(it.desc)}"></td><td class="num"><button class="btn ic dng" data-act="itemdel" ${k} aria-label="Delete">×</button></td></tr>`;
     const qcell=it.tl&&num(e.dur)&&durQty(it,e)!=null?`<button class="qb" data-act="itemedit" ${k} title="Follows the contract duration (${num(e.dur)} weeks)"><span class="chip acc">Duration</span>${qf(rnd(r.q,2))}</button>`:it.src==='qty'?`<input class="n" data-k="it" ${k} data-f="qty" data-fk="q${it.id}" inputmode="decimal" value="${esc(it.qty)}">`:`<button class="qb" data-act="itemedit" ${k} title="${it.src==='dims'?'From dimension sheet':'From drawing takeoff'}"><span class="chip">${it.src==='dims'?'Dims':'Takeoff'}</span>${qf(rnd(r.q,3))}</button>`;
     const rcell=it.asm&&AM[it.asm]?`<button class="rb" data-act="itemedit" ${k} title="${esc(AM[it.asm].name)}"><span class="chip">${esc(AM[it.asm].code)}</span><span class="cur">$</span>${money(r.r.T)}</button>`:it.asm?`<button class="rb unp" data-act="itemedit" ${k}>Missing build-up</button>`:`<span class="rwrap"><span class="cur">$</span><input class="n ${r.r.T?'':'unp'}" data-k="it" ${k} data-f="rate" data-fk="t${it.id}" inputmode="decimal" placeholder="Unpriced" value="${it.rate?money(it.rate):''}" onfocus="this.value=this.value.replace(/,/g,'').replace(/\.00$/,'');this.select()"></span>`;
-    return `<tr><td><input data-k="it" ${k} data-f="ref" data-fk="r${it.id}" value="${esc(it.ref)}" aria-label="Item"></td><td><div class="row" style="flex-wrap:nowrap;gap:4px">${it.kind?`<span class="chip acc" title="${it.kind==='ps'?'Provisional sum — no overheads or profit added':'Prime cost sum — plus '+num(it.pcp)+'% profit & attendance'}">${it.kind.toUpperCase()}</span>`:''}<input data-k="it" ${k} data-f="desc" data-fk="d${it.id}" value="${esc(it.desc)}" aria-label="Description"></div></td><td>${qcell}</td><td><input data-k="it" ${k} data-f="unit" data-fk="u${it.id}" value="${esc(it.unit)}" aria-label="Unit"></td><td>${rcell}</td><td class="num"><span class="cur">$</span>${money(r.amt)}</td><td>${mktCell(e,it,r,k)}</td>${e.mode==='qs'?'':`<td>${mixBar(r.r,'tiny')}</td>`}
+    return `<tr><td><input data-k="it" ${k} data-f="ref" data-fk="r${it.id}" value="${esc(it.ref)}" aria-label="Item"></td><td><div class="row" style="flex-wrap:nowrap;gap:4px">${it.kind?`<span class="chip acc" title="${it.kind==='ps'?'Provisional sum — no overheads or profit added':'Prime cost sum — plus '+num(it.pcp)+'% profit & attendance'}">${it.kind.toUpperCase()}</span>`:''}<textarea class="dsc" rows="1" data-k="it" ${k} data-f="desc" data-fk="d${it.id}" aria-label="Description">${esc(it.desc)}</textarea></div></td><td>${qcell}</td><td><input data-k="it" ${k} data-f="unit" data-fk="u${it.id}" value="${esc(it.unit)}" aria-label="Unit"></td><td>${rcell}</td><td class="num"><span class="cur">$</span>${money(r.amt)}</td><td>${mktCell(e,it,r,k)}</td>${e.mode==='qs'?'':`<td>${mixBar(r.r,'tiny')}</td>`}
      <td class="num"><button class="btn sm" data-act="itemedit" ${k}>Edit</button> <button class="btn ic" data-act="itemmv" data-d="-1" ${k} aria-label="Move up">↑</button> <button class="btn ic dng" data-act="itemdel" ${k} aria-label="Delete">×</button></td></tr>`}).join('')}
    ${rows.length?'':`<tr><td colspan="9" class="mut" style="padding:14px">${f?'No items match the filter.':'No items yet — add one, import a BQ or let AI draft it.'}</td></tr>`}</tbody></table></div>`}</section>`}).join('')}
  ${e.sections.length?'':`<section class="band"><div class="empty">This estimate is empty. <b>Add section</b>, <b>Import BQ</b> from Excel/CSV${AI?', or use <b>AI assist</b> to draft items from a scope of works':''}.</div></section>`}
@@ -2400,7 +2405,7 @@ document.addEventListener('keydown',ev=>{if(!$('#modal').hidden)return;const inF
 let RW;window.addEventListener('resize',()=>{clearTimeout(RW);RW=setTimeout(()=>{if(VIEW==='tk'&&TK.zoom===0)render()},200)});
 
 /* ---------- self-update (hosted copy checks for a newer version) ---------- */
-const APPVER='20261214002450';let UPD=null;
+const APPVER='20261214004644';let UPD=null;
 async function checkUpdate(){if(!STANDALONE||!/^https?:$/.test(location.protocol)||UPD)return;
  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(new RegExp('const APP'+'VER=.([0-9]+).'));
   if(m&&m[1]!==APPVER&&m[1]!=='dev'){UPD=m[1];if(document.hidden){location.replace(location.pathname+'?v='+UPD);return}
@@ -2412,6 +2417,10 @@ setInterval(checkUpdate,5*60*1000);setTimeout(checkUpdate,3000);
 
 /* ---------- render ---------- */
 let RT;function render(){clearTimeout(RT);RT=setTimeout(doRender,0)}
+const fitDsc=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};
+document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classList.contains('dsc'))fitDsc(ev.target)});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&ev.target.classList&&ev.target.classList.contains('dsc')){ev.preventDefault();ev.target.blur()}},true);
+window.addEventListener('resize',()=>document.querySelectorAll('textarea.dsc').forEach(fitDsc));
 function doRender(){const a=document.activeElement,fk=a&&a.dataset?a.dataset.fk:null;let sel=null;try{if(fk&&a.selectionStart!=null)sel=[a.selectionStart,a.selectionEnd]}catch{}
  const sx=window.scrollX,sy=window.scrollY,e=est();if(!['home','lib','set','cf','eng'].includes(VIEW)&&!e)VIEW='home';
  const tw=$('#tkWrap'),ts=tw?[tw.scrollLeft,tw.scrollTop]:null;
@@ -2419,7 +2428,7 @@ function doRender(){const a=document.activeElement,fk=a&&a.dataset?a.dataset.fk:
  try{main.innerHTML=VIEW==='home'?vHome():VIEW==='set'?vSet():VIEW==='cf'?vCF():VIEW==='eng'?vEng():VIEW==='lib'?vLib():VIEW==='ws'?vWS(e):VIEW==='rcx'?vRCX(e):VIEW==='sc'?vScope(e):VIEW==='tk'?vTK(e):VIEW==='sum'?vSum(e):VIEW==='rs'?vRS(e):vTD(e)}catch(err){console.error(err);main.innerHTML=`<section class="band"><h2>Something went wrong drawing this view.</h2><p class="mut">${esc(err&&err.message)}</p><button class="btn" data-act="view" data-v="home">Back to Home</button></section>`}
  if(VIEW==='tk'){tkPaint().then(()=>{const w=$('#tkWrap');if(w&&ts){w.scrollLeft=ts[0];w.scrollTop=ts[1]}})}
  if(fk){const n=main.querySelector(`[data-fk="${CSS.escape(fk)}"]`);if(n){n.focus({preventScroll:true});if(sel)try{n.setSelectionRange(...sel)}catch{}}}
- window.scrollTo(sx,sy);LS.set('view',{VIEW,CUR})}
+ main.querySelectorAll('textarea.dsc').forEach(fitDsc);window.scrollTo(sx,sy);LS.set('view',{VIEW,CUR})}
 
 /* ---------- boot ---------- */
 LIB=LS.get('lib');(LS.get('index')||[]).forEach(id=>{const e=LS.get('e.'+id);if(e)ESTS[id]=e});
