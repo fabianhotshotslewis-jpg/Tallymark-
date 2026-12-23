@@ -1,0 +1,68 @@
+name: Build Android app
+# The app opens the live TALLYMARK page and keeps a copy for offline use, so it updates itself.
+# A new APK is only needed when this wrapper changes: push a tag like apk-2.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['apk-*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Check the live page the app opens
+        run: |
+          curl -fsSL https://fabianhotshotslewis-jpg.github.io/Tallymark-/ -o live.html
+          grep -q '<title>TALLYMARK</title>' live.html
+          grep -o "const APPVER='[0-9]*'" live.html
+      - name: Create the Android wrapper
+        run: |
+          mkdir -p wrap/www && cd wrap
+          cat > www/index.html <<'H'
+          <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="background:#0f2a1f;color:#e3f1ea;font-family:sans-serif;text-align:center;padding:30vh 24px 0"><h2>TALLYMARK</h2><p>Connect to the internet to open TALLYMARK the first time. After that it works offline.</p><p><a href="https://fabianhotshotslewis-jpg.github.io/Tallymark-/" style="color:#3ddc97;font-size:20px">Try again</a></p></body></html>
+          H
+          npm init -y >/dev/null
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6 @capacitor/filesystem@6 @capacitor/share@6
+          cat > capacitor.config.json <<'J'
+          {
+            "appId": "com.fabianlewis.tallymark",
+            "appName": "TALLYMARK",
+            "webDir": "www",
+            "server": {
+              "url": "https://fabianhotshotslewis-jpg.github.io/Tallymark-/",
+              "androidScheme": "https",
+              "errorPath": "index.html",
+              "allowNavigation": ["*.supabase.co", "fabianhotshotslewis-jpg.github.io"]
+            },
+            "android": { "allowMixedContent": false, "backgroundColor": "#0f2a1f" }
+          }
+          J
+          npx cap add android
+          # camera for site survey photos
+          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          R=android/app/src/main/res
+          rm -rf $R/mipmap-anydpi-v26
+          for d in $R/mipmap-*; do for n in ic_launcher ic_launcher_round ic_launcher_foreground; do cp ../icons/icon-512.png $d/$n.png; done; done
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+      - name: Build the APK
+        working-directory: wrap/android
+        run: |
+          mkdir -p ~/.android && cp ../../android-signing/debug.keystore ~/.android/debug.keystore
+          chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../TALLYMARK.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: TALLYMARK-apk, path: TALLYMARK.apk }
+      - name: Publish to the Releases page
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: TALLYMARK for Android (${{ github.ref_name }})
+          body: Download **TALLYMARK.apk** on an Android phone and open it to install. Open it once with a signal and sign in. It then works offline and updates itself.
+          files: TALLYMARK.apk
+          make_latest: 'false'

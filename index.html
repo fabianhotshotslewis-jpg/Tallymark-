@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TALLYMARK</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="theme-color" content="#0b8a5a">
 <!-- legacy app id for installed desktop updaters: FORGE Estimating -->
@@ -184,7 +184,41 @@ table.mt{width:100%;border-collapse:collapse;font-size:14px}.mt td,.mt th{paddin
 .spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
-<main id="main"><section class="band"><h1>TALLY<span style="color:#d4a62a">MARK</span></h1><p class="mut">Opening your estimates…</p></section></main></div></div>
+<style>
+/* site survey */
+.svw{max-width:760px;display:grid;gap:12px;align-content:start}.svw h1{font-size:clamp(30px,7vw,42px);overflow-wrap:anywhere}.svw h2{font-size:22px}.svh{margin-top:10px!important}
+.svst{font-size:13px;font-weight:600}.svk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-block:1px solid var(--line);padding:12px 0}.svk b{display:block;font:800 30px/1 "Sofia Sans Condensed",sans-serif}.svk span{font-size:13px;color:var(--mut)}
+.svrow{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.svrow.slim{min-height:50px}.svrow b{display:block;overflow-wrap:anywhere}.svrow small{display:block;color:var(--mut);font-size:13.5px}.svrow i{font-style:normal;font-size:24px;color:var(--mut);line-height:1}
+.svrow:focus-visible,.svback:focus-visible,.svseg button:focus-visible,.svpic:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.svsev{flex:none;color:#fff;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:6px}.svth{flex:none;width:52px;height:52px;border-radius:8px;background:var(--pan) center/cover;font-size:10.5px;color:var(--mut);display:grid;place-items:center;text-align:center;line-height:1.1}
+.svchips{display:flex;flex-wrap:wrap;gap:8px}.svchips .btn{min-height:42px}.svbig{min-height:52px;font-size:16px;width:100%}.svacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.svback{justify-self:start;background:none;border:0;color:var(--acci);font:600 16px "Instrument Sans",sans-serif;padding:8px 8px 8px 0;min-height:44px;cursor:pointer}
+.svph{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.svpic,.svcam{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:var(--pan) center/cover;cursor:pointer}.svpic{font-size:12px;color:var(--mut)}.svcam{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:600;font-size:14px;color:var(--acci)}.svcam svg{width:26px;height:26px}
+.svbox{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px}.svdims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.svdims label{align-content:end}.svdims input{font-size:20px;min-height:50px}
+.svq{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.svq b{font:800 26px/1 "Sofia Sans Condensed",sans-serif}
+.svseg{display:flex;gap:6px}.svseg button{flex:1;min-height:46px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:600 14.5px "Instrument Sans",sans-serif;cursor:pointer}.svseg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.row>.svseg{flex:none}.row>.svseg button{min-width:76px}.svw>*{min-width:0}.svw2{list-style:none;margin:0;padding:0}.svw2 li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}.svw2 b{white-space:nowrap;flex:none}
+.svtot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}.svtot small{display:block;font-weight:400;color:var(--mut)}.svtot b{font:800 26px/1 "Sofia Sans Condensed",sans-serif;white-space:nowrap;flex:none}.svwarn{margin:0;padding:10px 12px;border-radius:10px;background:light-dark(#fff1d6,#3a2a08);font-weight:600;font-size:14.5px}
+.svd summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--mut)}
+/* phone layout for the whole app */
+.tabs{display:none}
+@media(max-width:900px){.tabs{display:flex;position:fixed;inset:auto 0 0 0;z-index:25;background:#0f2a1f;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;border-radius:10px;color:#b9d3c7;font:600 12px "Instrument Sans",sans-serif;padding:7px 2px;min-height:52px;cursor:pointer}.tabs svg{width:22px;height:22px}.tabs button[aria-current=true]{color:#fff;background:#1d4a38}
+ .mainwrap{padding-bottom:calc(76px + env(safe-area-inset-bottom))}#toast{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content}.mbar{padding-top:calc(8px + env(safe-area-inset-top))}.side{padding-top:calc(16px + env(safe-area-inset-top))}}
+@media(max-width:700px){
+ table.bq{min-width:0;display:block}.bq thead{display:none}.bq tbody{display:block}
+ .bq tr:not(.hd){display:grid;grid-template-columns:44px 64px minmax(0,1fr) minmax(0,1.2fr);gap:2px 6px;padding:10px 0;border-bottom:1px solid var(--line)}.bq tr:not(.hd) td{border:0;padding:0;display:block;min-width:0!important;width:auto!important}
+ .bq tr:not(.hd) td:nth-child(1){grid-area:1/1}.bq tr:not(.hd) td:nth-child(2){grid-area:1/2/2/5}.bq tr:not(.hd) td:nth-child(3){grid-area:2/1/3/3}.bq tr:not(.hd) td:nth-child(4){grid-area:2/3}.bq tr:not(.hd) td:nth-child(5){grid-area:2/4}.bq tr:not(.hd) td:nth-child(6){grid-area:3/3/4/5;font-weight:700;font-size:17px;align-self:center}.bq tr:not(.hd) td:nth-child(7){grid-area:4/3/5/5;text-align:right}.bq tr:not(.hd) td:last-child{grid-area:3/1/5/3;text-align:left;white-space:nowrap}.bq tr:not(.hd) td:nth-child(8):not(:last-child){display:none}
+ .bq tr:not(.hd) td:nth-child(3) input,.bq tr:not(.hd) td:nth-child(4) input,.bq tr:not(.hd) .rwrap,.bq tr:not(.hd) .rb,.bq tr:not(.hd) .qb{border:1px solid var(--line);border-radius:7px;min-height:42px}.bq .rwrap input{border:0!important}
+ .bq tr:not(.hd) td:last-child .btn[data-act=itemmv],.bq tr:not(.hd) td:last-child .btn[data-act=itemins]{display:none}.bq tr:not(.hd) td:last-child .btn{min-height:38px}
+ .bq tr.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--line)}.bq tr.hd td:first-child{display:none}.bq tr.hd td{border:0}.bq tr.hd td input{font-weight:700;color:var(--ink)}
+ .tool{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tool>*{flex:none}.tool .grow{display:none}.tool input{width:170px}
+ .sech input.sn{flex-basis:calc(100% - 50px);width:calc(100% - 50px)}.mbox footer .btn{flex:1;min-height:46px}#modal{place-items:end center;padding:0}.mbox{border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ .wsf-tot{width:100%;justify-content:space-between;gap:12px}.wsf-tot>div{align-items:flex-start}
+ .bq .rb .cur{display:none}.row>h1,.row>h2{flex:1 1 100%}.svbox .row>h2{flex:1 1 auto}
+}
+@media(max-width:900px){.side{box-shadow:none}body.navopen .side{box-shadow:0 0 40px #0006}}
+</style>
+<main id="main"><section class="band"><h1>TALLY<span style="color:#d4a62a">MARK</span></h1><p class="mut">Opening your estimates…</p></section></main></div><nav class="tabs" id="tabs" aria-label="Quick navigation"></nav></div>
 <div id="gate"><div class="gsplash"><h1>TALLY<span style="color:#d4a62a">MARK</span></h1><p>ESTIMATING · TAKEOFF · RATECHECK</p><div class="gbar"><i></i></div></div></div>
 <div id="modal" hidden></div>
 <div id="toast" hidden></div>
@@ -1433,7 +1467,7 @@ let SB=null,SBUSER=null,LASTSYNC=0,LASTERR='';
 const sbCfg=()=>{const o=LS.get('supa')||{};return{url:(o.url||SUPA_URL).trim(),key:(o.key||SUPA_KEY).trim()}};
 const sbErr=e=>({code:(e&&(e.code==='42501'||/permission|row-level|JWT|not authorized/i.test(e.message||'')))?'denied':'unavailable',message:e&&e.message});
 function supaCol(){return{
- get:async()=>{const{data,error}=await SB.from('forge_docs').select('key,d');if(error)throw sbErr(error);return{docs:(data||[]).map(r=>({id:r.key,exists:true,data:()=>r.d}))}},
+ get:async()=>{const{data,error}=await SB.from('forge_docs').select('key,d').not('key','like','ph_%');if(error)throw sbErr(error);return{docs:(data||[]).map(r=>({id:r.key,exists:true,data:()=>r.d}))}},
  doc:k=>({set:async o=>{const{error}=await SB.from('forge_docs').upsert({user_id:UID,key:k,d:o,updated_at:new Date().toISOString()},{onConflict:'user_id,key'});if(error)throw sbErr(error)},
   delete:async()=>{const{error}=await SB.from('forge_docs').delete().eq('user_id',UID).eq('key',k);if(error)throw sbErr(error)}})}}
 const col=()=>SB?supaCol():DB.collection('data/users/'+UID);
@@ -1504,7 +1538,7 @@ function askBox(title,fields,fn,label='Save'){openModal(title,fields.map(f=>f.ty
 const LOGO=`<svg aria-hidden="true" viewBox="0 0 512 512"><defs><mask id="tmcs"><rect width="512" height="512" fill="#fff"/><rect x="208" y="120" width="96" height="368" fill="#000"/></mask></defs><rect width="512" height="512" rx="96" fill="#1b1f24"/><g mask="url(#tmcs)"><polyline points="104,430 104,198 256,372 408,198 408,430" fill="none" stroke="#d4a62a" stroke-width="60" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="butt"/></g><rect x="84" y="78" width="344" height="58" fill="#12925f"/><rect x="226" y="136" width="60" height="300" fill="#12925f"/><rect x="190" y="410" width="132" height="30" fill="#12925f"/></svg>`,LOGOF=`<svg aria-hidden="true" viewBox="0 0 512 512"><defs><mask id="tmcf"><rect width="512" height="512" fill="#fff"/><rect x="208" y="120" width="96" height="368" fill="#000"/></mask></defs><rect width="512" height="512" rx="96" fill="#1b1f24"/><g mask="url(#tmcf)"><polyline points="104,430 104,198 256,372 408,198 408,430" fill="none" stroke="#d4a62a" stroke-width="60" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="butt"/></g><rect x="84" y="78" width="344" height="58" fill="#12925f"/><rect x="226" y="136" width="60" height="300" fill="#12925f"/><rect x="190" y="410" width="132" height="30" fill="#12925f"/><g stroke="#d4a62a" stroke-width="9" stroke-linecap="square"><line x1="312" y1="158" x2="312" y2="206"/><line x1="327" y1="158" x2="327" y2="206"/><line x1="342" y1="158" x2="342" y2="206"/><line x1="357" y1="158" x2="357" y2="206"/><line x1="302" y1="202" x2="368" y2="162"/></g></svg>`;
 const IC=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO={home:IC('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),lib:IC('<path d="M4 5h6v14H4z"/><path d="M14 5l5 1.5-3 13.5-5-1.5z"/>'),bank:IC('<path d="M3 10h18L12 4z"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/>'),
- ws:IC('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),tk:IC('<path d="M3 17l6-6 4 4 8-8"/><path d="M3 21h18"/><circle cx="9" cy="11" r="1.4"/><circle cx="13" cy="15" r="1.4"/>'),sum:IC('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+ sv:IC('<path d="M9 4h6v3H9z"/><path d="M9 5H5v16h14V5h-4"/><path d="M8.5 14l2.5 2.5 4.5-5"/>'),ws:IC('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),tk:IC('<path d="M3 17l6-6 4 4 8-8"/><path d="M3 21h18"/><circle cx="9" cy="11" r="1.4"/><circle cx="13" cy="15" r="1.4"/>'),sum:IC('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
  rs:IC('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>'),td:IC('<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>'),
  set:IC('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>'),
  x:IC('<path d="M6 6l12 12M18 6L6 18"/>'),cf:IC('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),eng:IC('<path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/>'),sc:IC('<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M10 12h6M10 16h6"/>'),out:IC('<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/>')};
@@ -1512,9 +1546,9 @@ function navHTML(e){const I=(v,l,ic)=>`<button class="si" data-act="view" data-v
  return `<button class="sbrand" data-act="view" data-v="home" aria-label="TALLYMARK home">${LOGO}<span>TALLY<b style="color:#d4a62a;font-weight:inherit">MARK</b></span></button>
  ${I('home','Home')}${I('lib','Cost library')}${I('bank','Rate bank')}${I('cf','Cash flow')}${I('eng','Engineering')}
  ${e?`<div class="sproj"><div class="slab">Open project</div><div class="sname">${esc(e.name)}</div><div class="ssub">${esc([e.client,e.loc].filter(Boolean).join(' · ')||(e.mode==='qs'?'QS pre-tender estimate':'Contractor bid'))}</div>
-  ${I('sc','Scope & measurements')}${I('ws','Bill of quantities')}${I('tk','Takeoff')}${I('sum','Summary')}${I('rs','Resources')}${I('td',e.mode==='qs'?'Tenders':'Sub quotes')}
+  ${I('sv','Site survey')}${I('sc','Scope & measurements')}${I('ws','Bill of quantities')}${I('tk','Takeoff')}${I('sum','Summary')}${I('rs','Resources')}${I('td',e.mode==='qs'?'Tenders':'Sub quotes')}
   <button class="si" data-act="closeproj" style="color:#8fb5a3;font-size:13px;min-height:34px">${ICO.x}<span>Close project</span></button></div>`:(()=>{const L=Object.values(ESTS).sort((a,b)=>b.upd-a.upd)[0];const P=(v,l,ic)=>`<button class="si sdim" data-act="pview" data-v="${v}" title="${L?'Opens '+esc(L.name):'Create an estimate first'}">${ICO[ic||v]}<span>${l}</span></button>`;
-  return `<div class="sproj"><div class="slab">Project screens</div><div class="ssub" style="margin-bottom:6px">${L?`Click <b>Open</b> on an estimate — or any screen below to open <b>${esc(L.name)}</b>`:'Create an estimate to use these'}</div>${P('sc','Scope & measurements')}${P('ws','Bill of quantities')}${P('tk','Takeoff')}${P('sum','Summary')}${P('rs','Resources')}${P('td','Tenders / Sub quotes')}</div>`})()}
+  return `<div class="sproj"><div class="slab">Project screens</div><div class="ssub" style="margin-bottom:6px">${L?`Click <b>Open</b> on an estimate — or any screen below to open <b>${esc(L.name)}</b>`:'Create an estimate to use these'}</div>${P('sv','Site survey')}${P('sc','Scope & measurements')}${P('ws','Bill of quantities')}${P('tk','Takeoff')}${P('sum','Summary')}${P('rs','Resources')}${P('td','Tenders / Sub quotes')}</div>`})()}
  <div class="sfoot">${I('set','Settings')}<span class="sdot" id="sync" title="${esc(SYNC)}" data-s="${syncState()}"></span></div>${STANDALONE?`<button class="si slo" data-act="logout">${ICO.out}<span>Log out${SBUSER&&SBUSER.email?`<small>${esc(SBUSER.email)}</small>`:''}</span></button>`:''}`}
 const syncState=()=>/Synced|Saved to cloud/.test(SYNC)?'ok':/refused|Offline|failed|full|again/.test(SYNC)?'warn':'';
 
@@ -1523,11 +1557,11 @@ function vHome(){const list=Object.values(ESTS).sort((a,b)=>b.upd-a.upd);const t
  const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',B=LIB.brand||{};
  return `<section class="band" style="border-bottom:1px solid var(--line)"><div class="mut" style="font-weight:600">${greet}${B.company?` · ${esc(B.company)}`:''}</div><h1 style="font-size:clamp(34px,5vw,50px);margin:4px 0 16px">Your estimates</h1>
   <div class="kpis" style="margin-top:0"><div class="kpi"><b>${list.length}</b><span>Estimate${list.length===1?'':'s'}</span></div><div class="kpi"><b>${J(pipe)}</b><span>Total value, incl. GCT</span></div><div class="kpi"><b>${BANK.length.toLocaleString()}</b><span>Real rates in your Rate bank</span></div><div class="kpi"><b>${LIB.assemblies.length}</b><span>Rate build-ups</span></div></div>
-  <div class="row" style="margin-top:18px"><button class="btn pri" data-act="newest">New estimate</button><button class="btn" data-act="ratecheck">RateCheck a contractor’s rate</button>${list.length>1?'<button class="btn" data-act="compare">Compare estimates</button>':''}</div></section>
+  <div class="row" style="margin-top:18px"><button class="btn pri" data-act="newest">New estimate</button><button class="btn pri" data-sv="newsurvey">New site survey</button><button class="btn" data-act="ratecheck">RateCheck a contractor’s rate</button>${list.length>1?'<button class="btn" data-act="compare">Compare estimates</button>':''}</div></section>
  <section class="band">${list.length?`<h2 style="font-size:26px;margin-bottom:12px">Recent</h2><div class="cards">${tots.map(([e,c])=>`<article class="card"><div class="row"><span class="chip ${e.mode==='qs'?'':'acc'}">${e.mode==='qs'?'QS pre-tender':'Contractor bid'}</span>${e.sample?'<span class="chip">Sample data</span>':''}<span class="grow"></span><span class="mut" style="font-size:13px">${dstr(e.upd>1?e.upd:Date.now())}</span></div>
    <h3>${esc(e.name)}</h3><div class="mut" style="font-size:14px">${esc([e.client,e.loc].filter(Boolean).join(' · ')||'No client set')}</div>
    <div class="amt">${J(c.total)}</div>${e.mode==='qs'?'<div style="height:6px"></div>':mixBar(c)}<div class="mut" style="font-size:13px">${c.items.length} items${c.unpriced?` · <span class="unp">${c.unpriced} unpriced</span>`:''}${e.gfa?` · ${J(c.total/e.gfa)}/m²`:''}</div>
-   <div class="row"><button class="btn pri sm" data-act="open" data-id="${e.id}">Open</button><button class="btn sm" data-act="dupest" data-id="${e.id}">Duplicate</button><button class="btn sm dng" data-act="delest" data-id="${e.id}">Delete</button></div></article>`).join('')}</div>`
+   <div class="row"><button class="btn pri sm" data-act="open" data-id="${e.id}">Open</button>${SURV[e.id]?`<button class="btn sm" data-act="opensv" data-id="${e.id}">Survey</button>`:''}<button class="btn sm" data-act="dupest" data-id="${e.id}">Duplicate</button><button class="btn sm dng" data-act="delest" data-id="${e.id}">Delete</button></div></article>`).join('')}</div>`
   :`<div class="empty">No estimates yet. Start one with <b>New estimate</b> — templates for school repairs and new buildings are built in.</div>`}</section>`}
 
 /* ---------- SETTINGS ---------- */
@@ -1557,7 +1591,7 @@ function vSet(){const B=LIB.brand||{},c=sbCfg(),T=trade();const f=(k,l,ph)=>`<la
  <div class="g2"><label class="f">Gemini API key<input type="password" data-k="gem" data-f="key" data-fk="gemk" value="${esc(GEM.key())}" placeholder="Paste the key from Google AI Studio" autocomplete="off"></label><label class="f">Model<select data-k="gem" data-f="model">${[['gemini-flash-latest','Gemini Flash (latest) — recommended'],['gemini-2.5-flash','Gemini 2.5 Flash'],['gemini-flash-lite-latest','Gemini Flash-Lite (lightest)'],['gemini-pro-latest','Gemini Pro (slower)']].map(([v,l])=>`<option value="${v}" ${GEM.model()===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
  <div class="row" style="gap:8px"><button class="btn sm" data-act="gemtest" ${GEM.key()?'':'disabled'}>Test the key</button>${GEM.key()?'<button class="btn sm" data-act="gemclear">Remove key</button><span class="chip">On — used by Draft the scope</span>':'<span class="mut" style="font-size:13px">Off — scopes are drafted by TALLYMARK alone.</span>'}</div>
  <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">How to get a key, and what it costs</summary><ol style="margin:8px 0"><li>Go to <b>aistudio.google.com</b>, sign in with your Google account and choose <b>Get API key → Create API key</b>.</li><li>Copy the key and paste it above. It is kept on this computer only.</li></ol><p>The free tier has a daily limit that a few scopes a month stay well inside. On the free tier Google may use what you send to improve its products; turning on billing in Google AI Studio stops that, and a scope then costs a fraction of a US cent. Don’t send confidential documents on the free tier.</p></details></div>
-<div class="box"><h3>About</h3><p style="margin:0"><b>TALLYMARK</b> — estimating, takeoff and rate checking.</p><p class="mut" style="font-size:13px">Version ${esc(APPVER)}${window.tallymarkDesktop?' · Windows app (updates itself)':''}</p>${STANDALONE&&(/^https?:$/.test(location.protocol)||window.tallymarkDesktop)?'<button class="btn sm" data-act="chkupd">Check for updates</button>':''}</div>
+<div class="box"><h3>About</h3><p style="margin:0"><b>TALLYMARK</b> — estimating, takeoff and rate checking.</p><p class="mut" style="font-size:13px">Version ${esc(APPVER)}${window.tallymarkDesktop?' · Windows app (updates itself)':NATIVE()?' · Android app (updates itself)':''}</p>${STANDALONE&&(/^https?:$/.test(location.protocol)||window.tallymarkDesktop)?'<button class="btn sm" data-act="chkupd">Check for updates</button>':''}</div>
  </div>${helpHTML()}</section>`}
 async function logoUpload(){const f=await pickFile('image/*');if(!f)return;try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=URL.createObjectURL(f)});
  const sc=Math.min(1,360/img.naturalWidth,160/img.naturalHeight),cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*sc);cv.height=Math.round(img.naturalHeight*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
@@ -2231,7 +2265,7 @@ function vLib(){const used={};Object.values(ESTS).forEach(e=>e.sections.forEach(
 
 /* ---------- export ---------- */
 const STANDALONE=!(window.claude&&window.claude.use);
-async function dl(name,data){if(!DL&&STANDALONE){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('File saved')}catch{toast('Could not save that file')}return}
+async function dl(name,data){if(NATIVE()){try{await nativeSave(name,data)}catch(err){console.error(err);toast('Could not save that file')}return}if(!DL&&STANDALONE){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('File saved')}catch{toast('Could not save that file')}return}
  if(!DL){toast('Saving files is not available here — use Copy as CSV instead');return}
  try{await DL.save({filename:name,data});toast('File saved')}catch(err){const c=err&&err.code;if(c==='declined')return;toast(c==='rate_limited'?'A save is already waiting — try again':c==='host_unavailable'?'Open this page in a browser to save files':'Could not save that file')}}
 const fname=(e,ext)=>(e.name||'estimate').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().replace(/\s+/g,' ')+'.'+ext;
@@ -2353,12 +2387,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
  case'view':if(d.v==='bank'){VIEW='lib';LIBTAB='bank'}else{VIEW=d.v;if(d.v==='lib'&&LIBTAB==='bank')LIBTAB='res'}document.body.classList.remove('navopen');FILTER='';if(VIEW==='home'||VIEW==='lib')TK.pts=[];render();window.scrollTo(0,0);break;
  case'newest':askBox('New estimate',[{k:'name',label:'Project name',v:''},{k:'client',label:'Client',v:''},{k:'loc',label:'Location / parish',v:''},{k:'mode',label:'Prepared as',type:'select',v:'contractor',opts:[['contractor','Contractor — pricing a bid'],['qs','QS / client — pre-tender estimate']]},{k:'gfa',label:'Gross floor area m² (optional)',type:'number',v:''},{k:'tpl',label:'Start from',type:'select',v:'blank',opts:Object.entries(TEMPLATES).map(([k,t])=>[k,t.label])}],v=>{
   if(!v.name.trim()){toast('Give the project a name');return false}const n=newEst({name:v.name.trim(),client:v.client,loc:v.loc,mode:v.mode,gfa:num(v.gfa)});n.sections=fromTemplate(v.tpl);if(v.tpl!=='blank'){n.mk.prel=0}ESTS[n.id]=n;saveEst(n);CUR=n.id;VIEW='ws';render()},'Create');break;
+ case'opensv':CUR=d.id;VIEW='sv';SVU={b:null,d:null,pick:false,q:''};render();window.scrollTo(0,0);break;
  case'open':CUR=d.id;VIEW='ws';document.body.classList.remove('navopen');FILTER='';TK.pts=[];render();window.scrollTo(0,0);break;
  case'dupest':{const o=ESTS[d.id],n=clone(o);n.id=uid();n.name=o.name+' (copy)';n.sample=false;n.created=Date.now();n.revs=[];ESTS[n.id]=n;saveEst(n);render();toast('Duplicated');break}
- case'delest':confirmBox(`Delete “${ESTS[d.id].name}”? This removes it from every device.`,'Delete estimate',()=>{delete ESTS[d.id];LS.del('e.'+d.id);LIB.del=[...(LIB.del||[]),d.id].slice(-500);saveLib();writeIndex();cloud('e_'+d.id,null);if(CUR===d.id)CUR=null;render()});break;
- case'backup':dl('TALLYMARK backup '+today()+'.json',JSON.stringify({forge:1,lib:LIB,bank:BANK,estimates:Object.values(ESTS)}));break;
+ case'delest':confirmBox(`Delete “${ESTS[d.id].name}”? This removes it from every device.`,'Delete estimate',()=>{delete ESTS[d.id];LS.del('e.'+d.id);LIB.del=[...(LIB.del||[]),d.id].slice(-500);saveLib();writeIndex();cloud('e_'+d.id,null);svDrop(d.id);if(CUR===d.id)CUR=null;render()});break;
+ case'backup':dl('TALLYMARK backup '+today()+'.json',JSON.stringify({forge:1,lib:LIB,bank:BANK,estimates:Object.values(ESTS),surveys:Object.values(SURV)}));break;
  case'importjson':pickFile('.json').then(async f=>{if(!f)return;try{const o=JSON.parse(await f.text());if(!o.forge)throw 0;let n=0;(o.estimates||[]).forEach(x=>{if(x&&x.id&&x.sections){ESTS[x.id]=x;saveEst(x);n++}});
-  if(o.lib&&o.lib.resources){LIB=o.lib;idx();saveLib()}let bn=0,bq=0;if(Array.isArray(o.bank)){const have=new Map(BANK.map(b=>[b.id,b]));o.bank.forEach(b=>{if(!b||!b.id)return;const h=have.get(b.id);if(!h){BANK.push(b);bn++}else if(num(b.q)>0&&!(num(h.q)>0)){h.q=num(b.q);bq++}});BMC.clear();bankSave()}toast([n?`Restored ${n} estimate${n===1?'':'s'}`:'',o.lib?'your cost library':'',bn?`${bn} rates added to the Rate Bank`:'',bq?`quantities added to ${bq} Rate Bank lines (see Cost library → Past jobs)`:''].filter(Boolean).join(', ')||'Nothing to restore in that file');render()}catch{toast('That is not a TALLYMARK backup file')}});break;
+  (o.surveys||[]).forEach(v=>{if(v&&v.id&&ESTS[v.id]){SURV[v.id]=svMerge(SURV[v.id],v);svSave(SURV[v.id])}});if(o.lib&&o.lib.resources){LIB=o.lib;idx();saveLib()}let bn=0,bq=0;if(Array.isArray(o.bank)){const have=new Map(BANK.map(b=>[b.id,b]));o.bank.forEach(b=>{if(!b||!b.id)return;const h=have.get(b.id);if(!h){BANK.push(b);bn++}else if(num(b.q)>0&&!(num(h.q)>0)){h.q=num(b.q);bq++}});BMC.clear();bankSave()}toast([n?`Restored ${n} estimate${n===1?'':'s'}`:'',o.lib?'your cost library':'',bn?`${bn} rates added to the Rate Bank`:'',bq?`quantities added to ${bq} Rate Bank lines (see Cost library → Past jobs)`:''].filter(Boolean).join(', ')||'Nothing to restore in that file');render()}catch{toast('That is not a TALLYMARK backup file')}});break;
  case'undo':undo();break;
  case'addsec':{const nid=uid();mut(e=>e.sections.push({id:nid,name:'New section',items:[newItem({ref:'A'})]}));setTimeout(()=>{const x=document.querySelector(`input[data-fk="sn${nid}"]`);if(x){x.scrollIntoView({behavior:'smooth',block:'center'});x.focus();x.select()}},60);toast('New section added at the bottom — type its name');break}
  case'sectog':mut(()=>{const s=sec();s.col=!s.col});break;
@@ -2555,15 +2590,245 @@ document.addEventListener('keydown',ev=>{if(!$('#modal').hidden)return;const inF
  if(VIEW==='tk'&&!inField){if(ev.key==='Enter'&&TK.pts.length){ev.preventDefault();tkFinish()}if(ev.key==='Escape'&&(TK.pts.length||TK.box)){TK.pts=[];TK.box=null;tkOverlay()}}});
 let RW;window.addEventListener('resize',()=>{clearTimeout(RW);RW=setTimeout(()=>{if(VIEW==='tk'&&TK.zoom===0)render()},200)});
 
+/* =====================================================================
+   SITE SURVEY — walk a site block by block, record each defect with photos and sizes,
+   then turn it into a bill (one heading per block, a dimension line per defect) and a damage report.
+   Kept apart from the estimate itself so a phone on site and a computer can both be used on the same job.
+   ===================================================================== */
+const SVCAT=[['roof','Roof'],['ceil','Ceiling'],['wall','Walls & structure'],['open','Doors & windows'],['floor','Floors'],['paint','Painting'],['plumb','Plumbing & toilets'],['elec','Electrical'],['ext','External works'],['other','Other']];
+// Defect library. m: how it is measured (m2 | wall | open | m | nr). Lines: [bill description, unit, factor on the measured size ('n' = count only), build-up]
+const SVDEF=[
+ ['rsheet','roof','Roof sheeting damaged or missing','m2',[['Strip off damaged roof sheeting and cart away','m2',1,'A31'],['Supply and fix new 26 ga zinc roof sheeting complete with fixings','m2',1,'A12'],['Replace damaged purlins and rafters, treated timber (allowance: 20% of sheeting area)','m2',.2,'A13']]],
+ ['rgone','roof','Whole roof gone (timbers and sheeting)','m2',[['Clear away remaining damaged roof members, sheeting and debris; cart away','m2',1,'A31'],['Supply and erect new timber roof structure (rafters, purlins, wall plates) treated, with hurricane straps','m2',1,'A13'],['Supply and fix new 26 ga zinc roof sheeting complete with fixings','m2',1,'A12']]],
+ ['rtimber','roof','Roof timbers rotten or broken','m2',[['Take out defective rafters and purlins and replace in treated timber','m2',1,'A13']]],
+ ['rleak','roof','Sheeting sound but leaking or loose','m2',[['Refix loose roof sheets, replace defective screws and washers and seal laps','m2',1,'']]],
+ ['rridge','roof','Ridge cap or flashing damaged','m',[['Remove damaged ridge capping and flashings; supply and fix new','m',1,'']]],
+ ['rfascia','roof','Fascia or barge board damaged','m',[['Remove damaged fascia and barge boards; supply and fix new 25 × 200 mm treated board','m',1,'A40']]],
+ ['rgutter','roof','Gutter damaged or missing','m',[['Supply and fix 125 mm PVC gutter with brackets','m',1,'A41']]],
+ ['rdown','roof','Downpipe damaged or missing','m',[['Supply and fix 75 mm PVC downpipe','m',1,'A42']]],
+ ['rslab','roof','Concrete roof slab leaking','m2',[['Clean and prepare concrete roof slab surface; cut out and seal cracks','m2',1,''],['Supply and apply waterproofing membrane to concrete roof slab','m2',1,'A44']]],
+ ['csusp','ceil','Suspended ceiling damaged','m2',[['Remove damaged suspended ceiling and cart away','m2',1,''],['Supply and fix new suspended acoustic ceiling','m2',1,'A47']]],
+ ['cgyp','ceil','Board ceiling damaged','m2',[['Remove damaged board ceiling and cart away','m2',1,''],['Supply and fix new gypsum board ceiling including framing','m2',1,'A48'],['Prepare and paint new ceiling, primer and two coats','m2',1,'A11']]],
+ ['cstain','ceil','Ceiling stained, board sound','m2',[['Prepare, seal stains and repaint ceiling, two coats','m2',1,'A50']]],
+ ['cspall','ceil','Concrete soffit spalling, steel showing','m2',[['Hack off loose concrete to soffit, clean and treat exposed reinforcement and make good in repair mortar','m2',1,''],['Prepare and paint repaired soffit, primer and two coats','m2',1,'A11']]],
+ ['wcrack','wall','Cracks in wall','m',[['Cut out, stitch and grout cracks in block wall','m',1,'A39'],['Patch render along repaired cracks (300 mm wide)','m2',.3,'A49'],['Prepare and paint along repaired cracks (300 mm wide)','m2',.3,'A50']]],
+ ['wrebuild','wall','Block wall broken or collapsed','wall',[['Demolish damaged block wall and cart away','m2',1,'A29'],['Construct 150 mm block wall with filled cores','m2',1,'A08'],['Render both sides of new block wall, two coats','m2',2,'A10'],['Paint both sides of new wall, primer and two coats','m2',2,'A11']]],
+ ['wrender','wall','Render loose or fallen off','wall',[['Hack off defective render and cart away','m2',1,'A32'],['Render walls, two coats','m2',1,'A10'],['Paint new render, primer and two coats','m2',1,'A11']]],
+ ['wspall','wall','Column or beam spalling, steel showing','m2',[['Hack off loose concrete to columns and beams, clean and treat exposed reinforcement and make good in repair mortar','m2',1,''],['Prepare and paint repaired columns and beams, primer and two coats','m2',1,'A11']]],
+ ['wstruct','wall','Structural damage — needs an engineer','nr',[['Structural repair to column, beam, wall or foundation to engineer’s detail','nr',1,'']]],
+ ['wdamp','wall','Damp or mould on wall','wall',[['Clean down walls and treat mould with fungicidal wash','m2',1,''],['Prepare and repaint treated walls, two coats','m2',1,'A50']]],
+ ['wtile','wall','Wall tiles broken or missing','wall',[['Hack off damaged wall tiles and prepare background','m2',1,'A32'],['Supply and fix ceramic wall tiles','m2',1,'A45']]],
+ ['dwood','open','Timber door damaged','nr',[['Remove damaged door and frame','nr',1,'A33'],['Supply and hang new flush timber door complete with frame and ironmongery','nr',1,'A51']]],
+ ['dsteel','open','Steel door damaged','nr',[['Remove damaged door and frame','nr',1,'A33'],['Supply and fix new steel door and frame complete with ironmongery','nr',1,'A19']]],
+ ['dlock','open','Lock or handle broken','nr',[['Remove defective lockset; supply and fix new','nr',1,'']]],
+ ['wlouv','open','Louvre window damaged','open',[['Remove damaged windows','nr','n','A33'],['Supply and fix new glass louvre windows with frames','m2',1,'A52']]],
+ ['walum','open','Aluminium window damaged','open',[['Remove damaged windows','nr','n','A33'],['Supply and fix new aluminium windows','m2',1,'A17']]],
+ ['wblade','open','Louvre blades missing or broken','nr',[['Supply and fit replacement louvre blades','nr',1,'']]],
+ ['grille','open','Burglar bars damaged or missing','open',[['Supply and fix fabricated steel burglar bars, painted','m2',1,'A53']]],
+ ['ftile','floor','Floor tiles broken or lifting','m2',[['Take up damaged floor tiles, prepare screed and cart away','m2',1,''],['Supply and lay ceramic floor tiles on adhesive, grouted','m2',1,'A14']]],
+ ['fvinyl','floor','Vinyl or epoxy floor worn or damaged','m2',[['Remove damaged floor finish and prepare surface','m2',1,''],['Supply and apply epoxy resin floor finish with anti-slip aggregate','m2',1,'']]],
+ ['fscreed','floor','Screed worn or broken','m2',[['Break out defective screed and cart away','m2',1,''],['Lay 50 mm sand-cement screed','m2',1,'A36']]],
+ ['fslab','floor','Floor slab broken or sunken','m2',[['Break out concrete floor slab and cart away','m2',1,'A30'],['Compacted hardcore filling under slab, 150 mm','m3',.15,'A03'],['Damp proof membrane under slab','m2',1,'A15'],['Steel mesh A142 in floor slab','m2',1,'A35'],['Concrete 1:2:4 in floor slab, 100 mm','m3',.1,'A04']]],
+ ['pint','paint','Inside walls need repainting','wall',[['Prepare and repaint internal walls, two coats','m2',1,'A50']]],
+ ['pext','paint','Outside walls need repainting','wall',[['Prepare and repaint external walls, two coats','m2',1,'A50']]],
+ ['pmetal','paint','Metalwork rusting','m2',[['Wire brush, prime and paint metalwork, two coats enamel','m2',1,'A46']]],
+ ['wc','plumb','Toilet (WC) damaged','nr',[['Remove damaged water closet and cart away','nr',1,''],['Supply and install water closet suite complete','nr',1,'A54']]],
+ ['basin','plumb','Wash basin damaged','nr',[['Remove damaged wash hand basin and cart away','nr',1,''],['Supply and install wash hand basin complete with taps','nr',1,'A55']]],
+ ['urinal','plumb','Urinal damaged','nr',[['Remove damaged urinal; supply and install new complete','nr',1,'']]],
+ ['sink','plumb','Kitchen or lab sink damaged','nr',[['Remove damaged sink and cart away','nr',1,''],['Supply and install stainless steel sink complete with taps','nr',1,'A56']]],
+ ['pipe','plumb','Water pipe leaking or broken','m',[['Take out defective water pipe; supply and install new 12 mm pipe including fittings','m',1,'A57']]],
+ ['waste','plumb','Waste or sewer pipe broken','m',[['Supply and lay 100 mm PVC sewer pipe in trench','m',1,'A58']]],
+ ['tank','plumb','Water tank damaged or missing','nr',[['Supply and install 1000 gallon polyethylene water tank','nr',1,'A59']]],
+ ['septic','plumb','Septic tank or soak-away failed','nr',[['Construct new septic tank and soak-away complete','nr',1,'A60']]],
+ ['light','elec','Light fitting damaged','nr',[['Remove damaged light fitting; supply and fix LED light fitting','nr',1,'A63']]],
+ ['lpoint','elec','Lighting point needs rewiring','nr',[['Lighting point complete with wiring, conduit and switch','nr',1,'A61']]],
+ ['outlet','elec','Power outlet damaged','nr',[['Power outlet point complete with wiring and conduit','nr',1,'A62']]],
+ ['fan','elec','Ceiling fan damaged or missing','nr',[['Supply and install ceiling fan complete with regulator','nr',1,'']]],
+ ['panel','elec','Distribution panel damaged or unsafe','nr',[['Remove damaged panel; supply and install new distribution panel','nr',1,'A64']]],
+ ['fence','ext','Chain-link fence down or damaged','m',[['Remove damaged fencing and cart away','m',1,''],['Supply and erect chain-link fence 2 m high including posts','m',1,'A69']]],
+ ['bwall','ext','Boundary wall broken or collapsed','wall',[['Demolish damaged boundary wall and cart away','m2',1,'A29'],['Construct 200 mm block boundary wall with filled cores','m2',1,'A38'],['Render both sides of boundary wall, two coats','m2',2,'A10']]],
+ ['gate','ext','Gate damaged or missing','nr',[['Remove damaged gate; supply and hang new steel gate complete','nr',1,'']]],
+ ['walk','ext','Walkway or ramp broken','m2',[['Break out damaged concrete walkway and cart away','m2',1,'A30'],['Steel mesh A142 in walkway','m2',1,'A35'],['Concrete 1:2:4 in walkway, 100 mm','m3',.1,'A04']]],
+ ['pave','ext','Driveway or car park paving broken','m2',[['Marl sub-base 150 mm compacted','m2',1,'A66'],['Asphalt paving 50 mm','m2',1,'A65']]],
+ ['dclear','ext','Drain blocked','m',[['Clear and desilt existing drain and cart away','m',1,'']]],
+ ['dbuild','ext','Drain broken or missing','m',[['Construct 450 mm concrete U-drain cast in situ','m',1,'A68']]],
+ ['tree','ext','Fallen or dangerous tree','nr',[['Cut down and remove tree including roots; cart away','nr',1,'']]],
+ ['debris','ext','Debris to clear (truck loads)','nr',[['Load and cart away storm debris','load',1,'A72']]],
+ ['fire','other','Fire extinguisher missing','nr',[['Supply and mount fire extinguisher','nr',1,'A71']]],
+ ['own','other','Something else — describe it','own',[]]];
+const SVD={};SVDEF.forEach(d=>SVD[d[0]]={id:d[0],cat:d[1],name:d[2],m:d[3],lines:d[4]});
+const SVSEV=[[1,'Minor','#2f7d4f'],[2,'Moderate','#a86400'],[3,'Severe','#c2410c'],[4,'Unsafe','#b91c1c']];
+const sevOf=n=>SVSEV.find(s=>s[0]===n)||SVSEV[1];
+const SVBLK=['Block A','Block B','Block C','Administration building','Canteen','Bathroom block','Library','Computer lab','Staff room','External works'];
+let SURV={},SVU={b:null,d:null,pick:false,q:''};
+const svLive=o=>Object.values(o||{}).filter(x=>x&&!x.del).sort((a,b)=>(a.at||0)-(b.at||0));
+const svOf=e=>SURV[e.id]||null;
+function svNew(e){const s={id:e.id,upd:Date.now(),date:today(),by:((LIB.brand||{}).preparedBy||''),blocks:{},defects:{}};SURV[e.id]=s;return s}
+const svBlocks=S=>svLive(S.blocks),svDefs=(S,b)=>svLive(S.defects).filter(d=>S.blocks[d.b]&&!S.blocks[d.b].del&&(!b||d.b===b));
+function svSave(S){S.upd=Date.now();LS.set('v.'+S.id,S);LS.set('vindex',Object.keys(SURV));if(!LS.get('v.'+S.id)||LS.get('v.'+S.id).upd!==S.upd)toast('This phone’s storage is full — sync, then clear some space');
+ clearTimeout(TM['v'+S.id]);TM['v'+S.id]=setTimeout(()=>svCloud(S.id),1200)}
+const svCloud=id=>{const S=SURV[id];if(S)cloud('v_'+id,{j:JSON.stringify(S),u:S.upd})};
+const svTouch=(S,o)=>{o.u=Date.now();svSave(S)};
+// Two devices, one survey: every block and defect keeps its newest version; deletions are remembered.
+function svMerge(a,b){if(!a)return b;if(!b)return a;const N=(b.upd||0)>(a.upd||0)?b:a,o={...a,...b,...N,blocks:{},defects:{}};
+ ['blocks','defects'].forEach(k=>{new Set([...Object.keys(a[k]||{}),...Object.keys(b[k]||{})]).forEach(id=>{const x=(a[k]||{})[id],y=(b[k]||{})[id];o[k][id]=!x?y:!y?x:(y.u||0)>(x.u||0)?y:x})});
+ o.upd=Math.max(a.upd||0,b.upd||0);return o}
+function svCloudIn(cl){const del=new Set(LIB.del||[]);for(const k in cl){if(!k.startsWith('v_'))continue;const id=k.slice(2);if(del.has(id))continue;try{const c=JSON.parse(cl[k].j),L=SURV[id],M=svMerge(L,c);const js=JSON.stringify(M);if(js!==JSON.stringify(L)){SURV[id]=M;LS.set('v.'+id,M)}if(js!==cl[k].j)svCloud(id)}catch{}}
+ Object.keys(SURV).forEach(id=>{if(del.has(id)){delete SURV[id];LS.del('v.'+id)}else if(!cl['v_'+id])svCloud(id)});LS.set('vindex',Object.keys(SURV));phSync()}
+function svDrop(id){const S=SURV[id];if(!S)return;Object.values(S.defects||{}).forEach(d=>(d.ph||[]).forEach(phDel));delete SURV[id];LS.del('v.'+id);LS.set('vindex',Object.keys(SURV));cloud('v_'+id,null)}
+
+/* photos: kept on the device first, copied to the cloud when there is a signal */
+const PHC=new Map();let PHBUSY=false;
+const phQ=()=>LS.get('phq')||[];
+async function phShrink(f){const u=URL.createObjectURL(f);try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return{d:c.toDataURL('image/jpeg',.68),w:c.width,h:c.height}}finally{URL.revokeObjectURL(u)}}
+async function phAdd(S,d,files){let n=0,bad=0;for(const f of files){try{const p=await phShrink(f),id=uid();await IDB.put('ph/'+id,p);if(!await IDB.get('ph/'+id)){bad++;continue}PHC.set(id,p);LS.set('phq',[...phQ(),id]);d.ph=[...(d.ph||[]),id];svTouch(S,d);n++}catch{bad++}}
+ if(bad)toast(`${bad} photo${bad===1?'':'s'} could not be saved — check the space left on this device`);render();phSync();return n}
+async function phGet(id){if(PHC.has(id))return PHC.get(id);let p=await IDB.get('ph/'+id);if(!p&&SB&&UID){try{const{data}=await SB.from('forge_docs').select('d').eq('user_id',UID).eq('key','ph_'+id).maybeSingle();if(data&&data.d){p=data.d;IDB.put('ph/'+id,p)}}catch{}}if(p)PHC.set(id,p);return p||null}
+function phDel(id){PHC.delete(id);IDB.del('ph/'+id);LS.set('phq',phQ().filter(x=>x!==id));cloud('ph_'+id,null)}
+async function phSync(){if(PHBUSY||!SB||!UID)return;PHBUSY=true;try{for(const id of phQ()){const p=await IDB.get('ph/'+id);if(p){try{await col().doc('ph_'+id).set(p)}catch{break}}LS.set('phq',phQ().filter(x=>x!==id));const n=$('#svSync');if(n)n.textContent=svSyncTxt()}}finally{PHBUSY=false}}
+const svSyncTxt=()=>{const n=phQ().length;return !STANDALONE?'Saved on this device':!UID?'Saved on this device — sign in to sync':n?`${n} photo${n===1?'':'s'} waiting for a signal`:/Offline|refused|failed|full/.test(SYNC)?'Saved on this device — will sync when there is a signal':'Synced'};
+async function phPaint(){for(const n of $$('[data-ph]',main)){const p=await phGet(n.dataset.ph);if(p){n.style.backgroundImage=`url(${p.d})`;n.classList.remove('wait')}else n.textContent='Not here yet'}}
+
+/* sizes */
+const FTM=.3048;
+const svUnit=d=>{const m=SVD[d.t]?SVD[d.t].m:'nr';return m==='own'?(normU(d.unit)||'nr'):m==='wall'||m==='open'?'m2':m};
+const svK=d=>{const m=SVD[d.t]?SVD[d.t].m:'nr';if(m==='own'){const u=normU(d.unit)||'nr';return u==='m2'?['l','w']:u==='m3'?['l','w','h']:u==='m'?['l']:[]}return m==='m2'?['l','w']:m==='wall'?['l','h']:m==='open'?['w','h']:m==='m'?['l']:[]};
+const svM=(d,k)=>{const v=d[k];return v===''||v==null?null:rnd(num(v)*(d.ft?FTM:1),3)};
+const svN=d=>d.n===''||d.n==null?1:num(d.n);
+// Size in metric. An area can also be typed as one figure (tot) instead of two sides.
+function svQty(d){const K=svK(d);if(!K.length)return svN(d);if(K.length>1&&num(d.tot))return rnd(num(d.tot)*(d.ft?FTM**K.length:1)*svN(d),3);let q=svN(d);for(const k of K){const v=svM(d,k);if(v==null)return 0;q*=v}return rnd(q,3)}
+function svDim(d,f){const K=svK(d),note=[d.room,sevOf(d.sev)[1].toLowerCase(),!svQty(d)?'NO SIZE YET':d.est?'ESTIMATED':'measured'].filter(Boolean).join(', '),o={t:1,l:'',w:'',h:'',ded:false,note,sv:d.id};if(f==='n'||!K.length){o.t=rnd(svN(d)*(f==='n'?1:f),4);return o}
+ o.t=rnd(svN(d)*f,4);if(K.length>1&&num(d.tot)){o.l=rnd(num(d.tot)*(d.ft?FTM**K.length:1),3);return o}K.forEach(k=>{const v=svM(d,k);o[k]=v==null?0:v});return o}
+const svLines=d=>d.t==='own'?(String(d.desc||'').trim()?[[String(d.desc).trim(),svUnit(d),1,'']]:[]):(SVD[d.t]?SVD[d.t].lines:[]);
+function svRate(desc,unit,asm){if(asm&&AM[asm])return{asm,r:asmCost(AM[asm]).T};const m=bankStats(desc,unit);if(m&&m.n>=2)return{asm:null,r:rnd(m.med,2),bank:m.n};return{asm:null,r:0}}
+const svName=d=>d.t==='own'?(String(d.desc||'').trim()||'Something else'):(SVD[d.t]||{name:'Defect'}).name;
+const svSize=d=>{const q=svQty(d),u=svUnit(d);return q?`${qf(rnd(q,2))} ${tmU(u)}`:'No size yet'};
+const tmU=u=>u==='m2'?'m²':u==='m3'?'m³':u;
+
+/* survey → bill */
+function svGroups(S){return svBlocks(S).map(b=>{const L=new Map();svDefs(S,b.id).forEach(d=>svLines(d).forEach(([desc,unit,f,asm])=>{const cat=(SVD[d.t]||{}).cat||'other',key=b.id+'|'+cat+'|'+desc+'|'+unit;const x=L.get(key)||{key,cat,desc,unit,asm,dims:[],est:0};x.dims.push(svDim(d,f));if(d.est)x.est++;L.set(key,x)}));return{b,lines:[...L.values()]}}).filter(g=>g.lines.length)}
+function svToBill(e){const S=svOf(e),G=svGroups(S),r={lines:0,blocks:G.length,unpriced:0,kept:0,nosize:svDefs(S).filter(d=>!svQty(d)).length};
+ const live=new Set(G.map(g=>g.b.id));
+ e.sections=e.sections.filter(s=>{if(!s.sv||live.has(s.sv))return true;s.items=s.items.filter(i=>!i.sv);if(s.items.some(i=>!i.hd))return true;return false});
+ G.forEach(g=>{let s=e.sections.find(x=>x.sv===g.b.id);if(!s){s={id:uid(),name:g.b.name,items:[],scope:true,sv:g.b.id};const i=e.sections.findIndex(x=>!x.alt&&secStage(x)===13);e.sections.splice(i<0?e.sections.length:i,0,s)}
+  else s.name=(BILLNO.test(s.name)?s.name.match(BILLNO)[0]:'')+g.b.name;
+  const old=new Map(s.items.filter(i=>i.sv).map(i=>[i.sv,i])),was=s.svk||{},now={},own=s.items.filter(i=>!i.sv),out=[];
+  SVCAT.forEach(([c,cn])=>{const L=g.lines.filter(x=>x.cat===c),add=[];L.forEach(x=>{const sig=JSON.stringify(x.dims.map(d=>[d.t,d.l,d.w,d.h]));now[x.key]=sig;let it=old.get(x.key);
+    if(!it&&was[x.key]===sig)return; // taken out of the bill by hand and nothing on site has changed
+    if(!it){const p=svRate(x.desc,x.unit,x.asm);it=newItem({desc:x.desc,unit:x.unit,asm:p.asm,rate:p.asm?0:p.r,src:'dims',sv:x.key})}
+    if(it.src==='dims'){const mine=(it.dims||[]).filter(d=>!d.sv);it.dims=[...x.dims,...mine]}else r.kept++;
+    it.note=x.est?`From site survey: ${x.est} of ${x.dims.length} size${x.dims.length===1?'':'s'} estimated — confirm on site`:'From site survey: measured';
+    if(!it.asm&&!num(it.rate))r.unpriced++;add.push(it);r.lines++});
+   if(add.length)out.push(old.get('h|'+c)||newItem({desc:cn,hd:true,sv:'h|'+c}),...add)});
+  s.items=[...out,...own];s.svk=now;let k=0;s.items.forEach(i=>{if(!i.hd)i.ref=String.fromCharCode(65+(k%26))+(k>=26?Math.floor(k/26):''),k++})});
+ renumber(e);S.bill=Date.now();return r}
+const svStale=(e,S)=>S.bill&&svLive(S.defects).concat(Object.values(S.blocks),Object.values(S.defects)).some(x=>(x.u||0)>S.bill);
+const svBlockCost=(e,bid)=>{const s=calc(e).secs.find(x=>x.s.sv===bid&&!x.out);return s?s.amt:0};
+
+/* screens */
+const sevChip=n=>{const s=sevOf(n);return `<span class="svsev" style="background:${s[2]}">${s[1]}</span>`};
+function vSV(e){const S=svOf(e);if(!S)return `<section class="band svw"><h1>Site survey</h1><p class="mut">Walk the site block by block. For each defect take photos and enter a size. TALLYMARK writes the bill and a damage report from it. It works without a signal.</p><button class="btn pri svbig" data-sv="start">Start the survey</button></section>`;
+ const b=SVU.b&&S.blocks[SVU.b]&&!S.blocks[SVU.b].del?S.blocks[SVU.b]:null;if(!b){SVU.b=SVU.d=null;SVU.pick=false;return svOver(e,S)}
+ const d=SVU.d&&S.defects[SVU.d]&&!S.defects[SVU.d].del?S.defects[SVU.d]:null;if(d)return svEdit(e,S,b,d);SVU.d=null;return SVU.pick?svPick(b):svBlock(e,S,b)}
+function svOver(e,S){const B=svBlocks(S),D=svDefs(S),bad=D.filter(d=>d.sev===4).length,ns=D.filter(d=>!svQty(d)).length,ph=D.reduce((a,d)=>a+(d.ph||[]).length,0),built=e.sections.some(s=>s.sv),used=new Set(B.map(b=>b.name.toLowerCase()));
+ return `<section class="band svw"><div class="mut svst"><span id="svSync">${esc(svSyncTxt())}</span></div><h1>${esc(e.name)}</h1>
+ <div class="svk"><div><b>${D.length}</b><span>Defects</span></div><div><b${bad?' style="color:#b91c1c"':''}>${bad}</b><span>Unsafe</span></div><div><b>${ph}</b><span>Photos</span></div></div>
+ <h2 class="svh">Blocks and areas</h2>
+ ${B.map(b=>{const L=svDefs(S,b.id),w=Math.max(0,...L.map(d=>d.sev||2)),c=built?svBlockCost(e,b.id):0;return `<button class="svrow" data-sv="block" data-id="${b.id}"><span class="grow"><b>${esc(b.name)}</b><small>${L.length?`${L.length} defect${L.length===1?'':'s'}${c?' · '+J(c):''}`:'Nothing recorded yet'}</small></span>${w?sevChip(w):''}<i>›</i></button>`}).join('')}
+ <div class="svchips">${SVBLK.filter(n=>!used.has(n.toLowerCase())).map(n=>`<button class="btn sm" data-sv="addblock" data-n="${esc(n)}">+ ${esc(n)}</button>`).join('')}<button class="btn sm" data-sv="addblock">+ Other name…</button></div>
+ ${D.length?`<h2 class="svh">Results</h2>${ns?`<p class="svwarn">${ns} defect${ns===1?' has':'s have'} no size yet, so ${ns===1?'it adds':'they add'} nothing to the cost.</p>`:''}
+ ${built?`<div class="svtot"><span>Estimated cost${svStale(e,S)?' (before your latest changes)':''}<small>Includes prelims, contingency, markups and GCT</small></span><b>${J(calc(e).total)}</b></div>`:''}
+ <div class="svacts"><button class="btn pri svbig" data-sv="bill">${built?'Update the BQ':'Build the BQ'}</button><button class="btn svbig" data-sv="report">Damage report (PDF)</button></div>`:''}
+ <details class="svd"><summary>Survey details</summary><div class="g2"><label class="f">Survey date<input type="date" data-svm="date" value="${esc(S.date||'')}"></label><label class="f">Surveyed by<input data-svm="by" data-fk="svby" value="${esc(S.by||'')}"></label></div></details></section>`}
+function svBlock(e,S,b){const L=svDefs(S,b.id);return `<section class="band svw"><button class="svback" data-sv="up">‹ All blocks</button><h1>${esc(b.name)}</h1>
+ ${L.map(d=>`<button class="svrow" data-sv="edit" data-id="${d.id}">${(d.ph||[]).length?`<span class="svth wait" data-ph="${d.ph[0]}"></span>`:'<span class="svth none">No photo</span>'}<span class="grow"><b>${esc(svName(d))}</b><small>${esc([d.room,svSize(d)].filter(Boolean).join(' · '))}${d.est?' · estimated':''}</small></span>${sevChip(d.sev)}</button>`).join('')||'<p class="mut">Nothing recorded here yet.</p>'}
+ <button class="btn pri svbig" data-sv="pick">Add a defect</button>
+ <div class="row" style="margin-top:18px"><button class="btn sm" data-sv="renblock">Rename block</button><button class="btn sm dng" data-sv="delblock">Delete block</button></div></section>`}
+function svPick(b){const q=SVU.q.trim().toLowerCase(),L=SVDEF.filter(d=>!q||(d[2]+' '+SVCAT.find(c=>c[0]===d[1])[1]+' '+d[4].map(l=>l[0]).join(' ')).toLowerCase().includes(q)||d[0]==='own');
+ return `<section class="band svw"><button class="svback" data-sv="up">‹ ${esc(b.name)}</button><h1>What’s wrong?</h1><input type="search" data-svq data-fk="svq" placeholder="Search, e.g. window, leak, tile" value="${esc(SVU.q)}" aria-label="Search defects">
+ ${SVCAT.map(([c,n])=>{const I=L.filter(d=>d[1]===c);return I.length?`<h2 class="svh">${n}</h2>${I.map(d=>`<button class="svrow slim" data-sv="new" data-t="${d[0]}"><span class="grow">${esc(d[2])}</span><i>›</i></button>`).join('')}`:''}).join('')}</section>`}
+function svWorks(d){const L=svLines(d),q=svQty(d);if(!L.length)return '<p class="mut" style="margin:0">Describe the work above.</p>';let t=0,un=0;const h=L.map(([desc,u,f,a])=>{const v=q?dimV(svDim(d,f)):0,p=svRate(desc,u,a);t+=v*p.r;if(!p.r)un++;return `<li><span>${esc(desc)}</span><b>${q?qf(rnd(v,2))+' '+tmU(u):'–'}</b></li>`}).join('');
+ return `<ul class="svw2">${h}</ul>${q?`<div class="svtot"><span>Works at your rates${un?`<small>${un} line${un===1?'':'s'} still to price</small>`:''}</span><b>${J(t)}</b></div>`:''}`}
+function svEdit(e,S,b,d){const D=SVD[d.t]||SVD.own,K=svK(d),LB={l:'Length',w:'Width',h:'Height'},u=d.ft?'ft':'m';const I=(k,l,fk)=>`<label class="f">${l}<input data-svf="${k}" data-fk="sf${fk||k}" inputmode="decimal" autocomplete="off" value="${esc(d[k]??'')}"></label>`;
+ const seg=(k,L)=>`<div class="svseg">${L.map(([v,l,c])=>`<button data-sv="set" data-k="${k}" data-v="${v}" aria-pressed="${String(d[k])===String(v)}"${c&&String(d[k])===String(v)?` style="background:${c};border-color:${c};color:#fff"`:''}>${l}</button>`).join('')}</div>`;
+ return `<section class="band svw"><button class="svback" data-sv="up">‹ ${esc(b.name)}</button><h1>${esc(svName(d))}</h1>
+ <div class="svph">${(d.ph||[]).map(p=>`<button class="svpic wait" data-ph="${p}" data-sv="photo" data-id="${p}" aria-label="Open photo"></button>`).join('')}<label class="svcam">${IC('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}Take photo<input type="file" accept="image/*" capture="environment" data-svp hidden></label><label class="svcam">${IC('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/>')}Choose<input type="file" accept="image/*" multiple data-svp hidden></label></div>
+ ${d.t==='own'?`<label class="f">Work needed (as it should read in the BQ)<textarea data-svf="desc" data-fk="sfdesc">${esc(d.desc||'')}</textarea></label><label class="f">Unit<select data-svf="unit">${[['nr','Number (nr)'],['m','Length (m)'],['m2','Area (m²)'],['m3','Volume (m³)']].map(([v,l])=>`<option value="${v}" ${svUnit(d)===v?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
+ <label class="f">Room or position<input data-svf="room" data-fk="sfroom" value="${esc(d.room||'')}" placeholder="e.g. Grade 4 classroom, north wall"></label>
+ <div class="svbox"><div class="row"><h2 class="grow">Size</h2>${K.length?seg('ft',[['false','Metres'],['true','Feet']]):''}</div>
+  <div class="svdims">${K.map(k=>I(k,`${LB[k]} (${u})`)).join('')}${I('n','How many')}</div>${K.length>1?`<label class="f">Or the total ${K.length===2?'area':'volume'}, if you know it (${u}${K.length===2?'²':'³'})<input data-svf="tot" data-fk="sftot" inputmode="decimal" autocomplete="off" value="${esc(d.tot??'')}"></label>`:''}
+  <div class="svq"><span>Quantity</span><b id="svQ">${svSize(d)}</b></div>${seg('est',[['false','Measured'],['true','Estimated']])}</div>
+ <h2 class="svh">How bad is it?</h2>${seg('sev',SVSEV)}
+ <label class="f" style="margin-top:14px">Notes<textarea data-svf="note" data-fk="sfnote">${esc(d.note||'')}</textarea></label>
+ <div class="svbox"><h2>Work this adds to the BQ</h2><div id="svW">${svWorks(d)}</div></div>
+ <div class="svacts"><button class="btn pri svbig" data-sv="up">Done</button><button class="btn svbig" data-sv="again">Add another defect</button></div>
+ <button class="btn sm dng" data-sv="deldef" style="margin-top:16px">Delete this defect</button></section>`}
+const svGo=o=>{Object.assign(SVU,o);render();window.scrollTo(0,0);setTimeout(()=>window.scrollTo(0,0),30)};
+function newSurvey(){askBox('New site survey',[{k:'name',label:'School or site name',v:''},{k:'loc',label:'Location / parish',v:''},{k:'client',label:'Client',v:''}],v=>{if(!v.name.trim()){toast('Enter the school or site name');return false}
+ const n=newEst({name:v.name.trim(),loc:v.loc,client:v.client,mode:'qs',ptype:'repair'});ESTS[n.id]=n;saveEst(n);svSave(svNew(n));CUR=n.id;VIEW='sv';SVU={b:null,d:null,pick:false,q:''};render();window.scrollTo(0,0)},'Start')}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-sv]');if(!b||b.closest('#modal'))return;const a=b.dataset.sv,e=est();if(a==='newsurvey'){newSurvey();return}if(!e)return;let S=svOf(e);
+ if(a==='start'){svSave(svNew(e));render();return}if(!S)return;const B=S.blocks[SVU.b],d=S.defects[SVU.d];
+ const addB=n=>{n=String(n||'').trim();if(!n){toast('Enter a name');return false}const x={id:uid(),name:n,at:Date.now()};S.blocks[x.id]=x;svTouch(S,x);svGo({b:x.id,d:null,pick:false})};
+ if(a==='addblock'){if(b.dataset.n)addB(b.dataset.n);else askBox('Add a block or area',[{k:'n',label:'Name',v:''}],v=>addB(v.n),'Add')}
+ else if(a==='block')svGo({b:b.dataset.id,d:null,pick:false});
+ else if(a==='edit')svGo({d:b.dataset.id,pick:false});
+ else if(a==='pick')svGo({pick:true,d:null,q:''});
+ else if(a==='again')svGo({pick:true,d:null,q:''});
+ else if(a==='up')svGo(SVU.d?{d:null}:SVU.pick?{pick:false}:{b:null});
+ else if(a==='new'){const last=svDefs(S,SVU.b).slice(-1)[0],x={id:uid(),b:SVU.b,t:b.dataset.t,at:Date.now(),sev:2,est:false,ft:!!LS.get('svft'),n:1,room:last?last.room||'':'',ph:[]};S.defects[x.id]=x;svTouch(S,x);svGo({d:x.id,pick:false})}
+ else if(a==='set'&&d){const k=b.dataset.k,v=b.dataset.v;d[k]=k==='sev'?+v:v==='true';if(k==='ft')LS.set('svft',d.ft);svTouch(S,d);render()}
+ else if(a==='renblock')askBox('Rename block',[{k:'n',label:'Name',v:B.name}],v=>{if(!v.n.trim())return false;B.name=v.n.trim();svTouch(S,B);render()});
+ else if(a==='delblock'){const L=svDefs(S,B.id);confirmBox(`Delete ${B.name}${L.length?` and its ${L.length} defect${L.length===1?'':'s'}, with photos`:''}?`,'Delete block',()=>{L.forEach(x=>{(x.ph||[]).forEach(phDel);x.del=1;x.ph=[];x.u=Date.now()});B.del=1;svTouch(S,B);svGo({b:null})})}
+ else if(a==='deldef'&&d)confirmBox('Delete this defect and its photos?','Delete defect',()=>{(d.ph||[]).forEach(phDel);d.ph=[];d.del=1;svTouch(S,d);svGo({d:null})});
+ else if(a==='photo'&&d)phGet(b.dataset.id).then(p=>openModal('Photo',p?`<img src="${p.d}" alt="Site photo" style="width:100%;border-radius:8px">`:'<p>This photo is still on the device that took it. Open TALLYMARK there with a signal and it will sync.</p>',null,[{label:'Delete photo',danger:true,fn:()=>{d.ph=d.ph.filter(x=>x!==b.dataset.id);phDel(b.dataset.id);svTouch(S,d);render()}}],true));
+ else if(a==='bill'){let r;mut(e=>{r=svToBill(e)});svSave(S);openModal('Bill of quantities',`<p style="margin:0"><b>${r.lines}</b> line${r.lines===1?'':'s'} in <b>${r.blocks}</b> block${r.blocks===1?'':'s'}. Estimated cost <b>${J(calc(est()).total)}</b>, including preliminaries, contingency, markups and GCT.</p>${r.unpriced?`<p style="margin:0" class="unp">${r.unpriced} line${r.unpriced===1?' has':'s have'} no rate yet. The total is short until you price ${r.unpriced===1?'it':'them'}.</p>`:''}${r.nosize?`<p style="margin:0" class="unp">${r.nosize} defect${r.nosize===1?' has':'s have'} no size, so ${r.nosize===1?'it adds':'they add'} nothing yet.</p>`:''}${r.kept?`<p style="margin:0">${r.kept} quantit${r.kept===1?'y':'ies'} you typed by hand ${r.kept===1?'was':'were'} left alone.</p>`:''}`,null,[{label:'Open the BQ',primary:true,fn:()=>{VIEW='ws';render();window.scrollTo(0,0)}}])}
+ else if(a==='report')askBox('Damage report',[{k:'cost',label:'Include the estimated cost of each block',type:'check',v:e.sections.some(s=>s.sv)}],v=>{svPDF(e,S,v.cost)},'Create PDF')});
+main.addEventListener('input',ev=>{const n=ev.target;if(n.dataset.svq!=null){SVU.q=n.value;clearTimeout(TM.svq);TM.svq=setTimeout(render,160);return}const k=n.dataset.svf,e=est();if(!k||!e)return;const S=svOf(e),d=S&&S.defects[SVU.d];if(!d)return;d[k]=n.value;svTouch(S,d);const q=$('#svQ'),w=$('#svW');if(q)q.textContent=svSize(d);if(w)w.innerHTML=svWorks(d);if(k==='unit')render()});
+main.addEventListener('change',ev=>{const n=ev.target,e=est();if(!e)return;const S=svOf(e);if(!S)return;if(n.dataset.svm){S[n.dataset.svm]=n.value;svSave(S)}else if(n.dataset.svp!=null&&n.files.length){const d=S.defects[SVU.d];if(d)phAdd(S,d,[...n.files])}});
+
+/* damage report */
+async function svPDF(e,S,cost){toast('Preparing the report…');if(!await pdfLib()){toast('The PDF writer needs the internet the first time — check your connection');return}
+ try{const doc=await svPDFdoc(e,S,cost);await dl(fname({name:'Damage report '+e.name},'pdf'),doc.output('arraybuffer'))}catch(err){console.error(err);toast('Could not create the report')}}
+async function svPDFdoc(e,S,cost){const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=40,BR=LIB.brand||{},B=svBlocks(S),D=svDefs(S),G=[8,107,69];
+ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const T=(t,x,y,o)=>doc.text(String(t??''),x,y,o);let y=60;const need=h=>{if(y+h>H-50){doc.addPage();y=50}};
+ if(BR.logo){try{const p=doc.getImageProperties(BR.logo),h=Math.min(50,p.height*150/p.width);doc.addImage(BR.logo,'PNG',M,40,h*p.width/p.height,h);y=40+h+34}catch{}}
+ doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...G);T('SITE CONDITION AND DAMAGE REPORT',M,y);y+=26;doc.setTextColor(17);doc.setFontSize(22);const nl=doc.splitTextToSize(e.name,W-M*2);doc.text(nl,M,y);y+=nl.length*24;
+ doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(70);[[e.loc,e.client].filter(Boolean).join(' · '),'Surveyed '+dstr(Date.parse((S.date||today())+'T12:00'))+(S.by?' by '+S.by:''),BR.company].filter(Boolean).forEach(l=>{T(l,M,y);y+=15});y+=10;
+ const base={margin:{left:M,right:M,top:46,bottom:46},theme:'grid',styles:{font:'helvetica',fontSize:9,cellPadding:5,textColor:17,lineColor:[215,215,215],lineWidth:.5,valign:'top'},headStyles:{fillColor:G,textColor:255,fontStyle:'bold'},footStyles:{fillColor:[240,244,242],textColor:17,fontStyle:'bold'},showFoot:'lastPage',rowPageBreak:'avoid'};
+ const cnt=(L,n)=>L.filter(d=>(d.sev||2)===n).length||'';const c=calc(e),bc=B.map(b=>svBlockCost(e,b.id));const right=(i)=>x=>{if(x.column.index>=i)x.cell.styles.halign='right'};
+ doc.autoTable({...base,startY:y,head:[['Block or area','Defects',...SVSEV.map(s=>s[1]),...(cost?['Works before markups J$']:[])]],body:B.map((b,i)=>{const L=svDefs(S,b.id);return[b.name,L.length,...SVSEV.map(s=>cnt(L,s[0])),...(cost?[money(bc[i],0)]:[])]}),foot:[['Total',D.length,...SVSEV.map(s=>cnt(D,s[0])),...(cost?[money(bc.reduce((a,v)=>a+v,0),0)]:[])]],didParseCell:right(1)});y=doc.lastAutoTable.finalY+16;
+ doc.setFontSize(9.5);doc.setTextColor(70);const est=D.filter(d=>d.est).length,ns=D.filter(d=>!svQty(d)).length,un=c.unpriced;
+ const N=[cost?`Estimated cost of the works, including preliminaries, contingency, markups and GCT: J$${money(c.total,0)}. This is an initial cost for planning.${un?` ${un} bill item${un===1?' is':'s are'} not yet priced and not included.`:''}${svStale(e,S)?' The survey has changed since the bill was last updated.':''}`:'',est?`${est} of ${D.length} sizes were estimated by eye and should be confirmed on site.`:'',ns?`${ns} defect${ns===1?' has':'s have'} no size recorded.`:'','The survey covers what could be seen. Hidden damage may be found when work starts.'].filter(Boolean);
+ N.forEach(t=>{const l=doc.splitTextToSize(t,W-M*2);need(l.length*12+6);doc.text(l,M,y);y+=l.length*12+5});
+ const U=D.filter(d=>d.sev===4);if(U.length){y+=8;need(70);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(185,28,28);T('Unsafe — needs action now',M,y);y+=8;doc.autoTable({...base,headStyles:{...base.headStyles,fillColor:[185,28,28]},startY:y,head:[['Block or area','Position','Defect','Notes']],body:U.map(d=>[S.blocks[d.b].name,d.room||'',svName(d),d.note||''])});y=doc.lastAutoTable.finalY+16}
+ let no=0;for(const b of B){const L=svDefs(S,b.id);if(!L.length)continue;if(no||!U.length&&y<H*.45)y+=22;else{doc.addPage();y=56}need(150);y=Math.max(y,56);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(...G);T(b.name,M,y);y+=10;const st=no;
+  doc.autoTable({...base,startY:y,head:[['No.','Defect','Position','Size','Rating','Work needed']],body:L.map((d,i)=>[st+i+1,svName(d)+(d.note?'\n'+d.note:''),d.room||'',svQty(d)?svSize(d)+(d.est?'\n(estimated)':''):'Not sized',sevOf(d.sev)[1],svLines(d).map(l=>'• '+l[0]).join('\n')]),columnStyles:{0:{cellWidth:28},2:{cellWidth:84},3:{cellWidth:66},4:{cellWidth:56},5:{cellWidth:180}},didParseCell:x=>{if(x.section==='body'&&x.column.index===4){x.cell.styles.textColor=hex(sevOf(L[x.row.index].sev)[2]);x.cell.styles.fontStyle='bold'}}});y=doc.lastAutoTable.finalY+18;
+  const P=[];L.forEach((d,i)=>(d.ph||[]).forEach(p=>P.push([p,`${st+i+1}. ${svName(d)}${d.room?' — '+d.room:''}`])));const cw=(W-M*2-16)/2,ih=190;let col=0,miss=0;
+  for(const[p,cap]of P){const im=await phGet(p);if(!im){miss++;continue}if(!col)need(ih+34);const k=Math.min(cw/im.w,ih/im.h),x=M+col*(cw+16);doc.addImage(im.d,'JPEG',x,y,im.w*k,im.h*k);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(70);doc.text(doc.splitTextToSize(cap,cw).slice(0,2),x,y+ih+12);if(col)y+=ih+38;col=1-col}
+  if(col)y+=ih+38;if(miss){need(20);doc.setFontSize(9);doc.setTextColor(185,28,28);T(`${miss} photo${miss===1?' is':'s are'} still on another device and not shown.`,M,y);y+=16}no+=L.length}
+ const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120);T(`${e.name} — page ${i} of ${n}`,W-M,H-22,{align:'right'});if(BR.footer)T(BR.footer.slice(0,90),M,H-22)}return doc}
+
+/* ---------- phone app: saving files and the back button ---------- */
+const NATIVE=()=>!!(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem&&window.Capacitor.Plugins.Share);
+async function nativeSave(name,data){const P=window.Capacitor.Plugins,b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(new Blob([data]))});
+ const f=await P.Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});try{await P.Share.share({title:name,files:[f.uri]})}catch(err){if(!/cancel/i.test(String(err&&err.message||err)))throw err}}
+let NAVK='',NAVPOP=false;const navState=()=>({tm:1,VIEW,CUR,b:SVU.b,d:SVU.d,p:SVU.pick});
+function navPush(){const s=navState(),k=JSON.stringify(s);if(k===NAVK)return;const first=!NAVK;NAVK=k;try{if(NAVPOP||first)history.replaceState(s,'');else history.pushState(s,'')}catch{}NAVPOP=false}
+if(STANDALONE)window.addEventListener('popstate',ev=>{const s=ev.state,m=$('#modal');if(!s||!s.tm)return;if(!m.hidden||document.body.classList.contains('navopen')){const x=$('[data-close]',m);if(!m.hidden&&x)x.click();document.body.classList.remove('navopen');try{history.pushState(navState(),'')}catch{}return}
+ VIEW=s.VIEW;CUR=s.CUR&&ESTS[s.CUR]?s.CUR:null;Object.assign(SVU,{b:s.b,d:s.d,pick:s.p});NAVPOP=true;NAVK='';render();window.scrollTo(0,0)});
+window.addEventListener('online',()=>{if(cloudOn())cloudMerge()});
+function tabsHTML(e){const I=(v,l,ic)=>`<button data-act="view" data-v="${v}" aria-current="${VIEW===v}">${ICO[ic||v]}<span>${l}</span></button>`;return e?I('home','Home')+I('sv','Survey')+I('ws','BQ')+I('sum','Summary')+`<button data-tabmenu>${IC('<path d="M4 7h16M4 12h16M4 17h16"/>')}<span>More</span></button>`:I('home','Home')+`<button data-sv="newsurvey">${ICO.sv}<span>Survey</span></button>`+I('lib','Library')+I('set','Settings')+`<button data-tabmenu>${IC('<path d="M4 7h16M4 12h16M4 17h16"/>')}<span>More</span></button>`}
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-tabmenu]'))setTimeout(()=>document.body.classList.add('navopen'),0)});
+
 /* ---------- self-update (hosted copy checks for a newer version) ---------- */
-const APPVER='20261219133953';let UPD=null;
+const APPVER='20261223024105';let UPD=null;
 async function checkUpdate(){if(!STANDALONE||!/^https?:$/.test(location.protocol)||UPD)return;
  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(new RegExp('const APP'+'VER=.([0-9]+).'));
-  if(m&&m[1]!==APPVER&&m[1]!=='dev'){UPD=m[1];if(document.hidden){location.replace(location.pathname+'?v='+UPD);return}
+  if(m&&m[1]!==APPVER&&m[1]!=='dev'){UPD=m[1];if(document.hidden&&!CUR){location.replace(location.pathname+'?v='+UPD);return}
    const bar=document.createElement('div');bar.id='updbar';bar.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;font-weight:600;box-shadow:0 8px 30px #0004;max-width:94vw';
    bar.innerHTML='<span>A new version of TALLYMARK is ready.</span><button class="btn pri sm" id="updgo">Update now</button>';document.body.appendChild(bar);
    $('#updgo').onclick=()=>location.replace(location.pathname+'?v='+UPD)}}catch{}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&UPD)location.replace(location.pathname+'?v='+UPD);else if(!document.hidden)checkUpdate()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&UPD&&!CUR)location.replace(location.pathname+'?v='+UPD);else if(!document.hidden)checkUpdate()});
 setInterval(checkUpdate,5*60*1000);setTimeout(checkUpdate,3000);
 
 /* ---------- render ---------- */
@@ -2575,14 +2840,14 @@ window.addEventListener('resize',()=>document.querySelectorAll('textarea.dsc').f
 function doRender(){const a=document.activeElement,fk=a&&a.dataset?a.dataset.fk:null;let sel=null;try{if(fk&&a.selectionStart!=null)sel=[a.selectionStart,a.selectionEnd]}catch{}
  const sx=window.scrollX,sy=window.scrollY,e=est();if(!['home','lib','set','cf','eng'].includes(VIEW)&&!e)VIEW='home';
  const tw=$('#tkWrap'),ts=tw?[tw.scrollLeft,tw.scrollTop]:null;
- $('#nav').innerHTML=navHTML(e);
- try{main.innerHTML=VIEW==='home'?vHome():VIEW==='set'?vSet():VIEW==='cf'?vCF():VIEW==='eng'?vEng():VIEW==='lib'?vLib():VIEW==='ws'?vWS(e):VIEW==='rcx'?vRCX(e):VIEW==='sc'?vScope(e):VIEW==='tk'?vTK(e):VIEW==='sum'?vSum(e):VIEW==='rs'?vRS(e):vTD(e)}catch(err){console.error(err);main.innerHTML=`<section class="band"><h2>Something went wrong drawing this view.</h2><p class="mut">${esc(err&&err.message)}</p><button class="btn" data-act="view" data-v="home">Back to Home</button></section>`}
+ $('#nav').innerHTML=navHTML(e);$('#tabs').innerHTML=tabsHTML(e);
+ try{main.innerHTML=VIEW==='home'?vHome():VIEW==='set'?vSet():VIEW==='cf'?vCF():VIEW==='eng'?vEng():VIEW==='lib'?vLib():VIEW==='ws'?vWS(e):VIEW==='sv'?vSV(e):VIEW==='rcx'?vRCX(e):VIEW==='sc'?vScope(e):VIEW==='tk'?vTK(e):VIEW==='sum'?vSum(e):VIEW==='rs'?vRS(e):vTD(e)}catch(err){console.error(err);main.innerHTML=`<section class="band"><h2>Something went wrong drawing this view.</h2><p class="mut">${esc(err&&err.message)}</p><button class="btn" data-act="view" data-v="home">Back to Home</button></section>`}
  if(VIEW==='tk'){tkPaint().then(()=>{const w=$('#tkWrap');if(w&&ts){w.scrollLeft=ts[0];w.scrollTop=ts[1]}})}
  if(fk){const n=main.querySelector(`[data-fk="${CSS.escape(fk)}"]`);if(n){n.focus({preventScroll:true});if(sel)try{n.setSelectionRange(...sel)}catch{}}}
- main.querySelectorAll('textarea.dsc').forEach(fitDsc);window.scrollTo(sx,sy);LS.set('view',{VIEW,CUR})}
+ main.querySelectorAll('textarea.dsc').forEach(fitDsc);window.scrollTo(sx,sy);LS.set('view',{VIEW,CUR});if(VIEW==='sv')phPaint();if(STANDALONE)navPush()}
 
 /* ---------- boot ---------- */
-LIB=LS.get('lib');(LS.get('index')||[]).forEach(id=>{const e=LS.get('e.'+id);if(e)ESTS[id]=e});
+LIB=LS.get('lib');(LS.get('index')||[]).forEach(id=>{const e=LS.get('e.'+id);if(e)ESTS[id]=e});(LS.get('vindex')||[]).forEach(id=>{const v=LS.get('v.'+id);if(v)SURV[id]=v});
 if(!LIB||!LIB.resources){LIB=seedLib();LS.set('lib',LIB)}idx();
 {const b=LS.get('bank');if(b&&Array.isArray(b.e)){BANK=b.e;BANKU=b.u||0}}
 libUpgrade();
@@ -2603,12 +2868,14 @@ async function cloudMerge(){if(!cloudOn())return;setSync('Syncing…');
  if(bd.length){const cu=Math.max(...bd.map(x=>x.u||0)),set=bd.filter(x=>x.u===cu).sort((a,b)=>a.i-b.i);BANKCH=Math.max(...bd.map(x=>(x.i||0)+1));
   if(cu>BANKU&&set.length===(set[0].of||set.length)){try{BANK=set.flatMap(x=>JSON.parse(x.j));BANKU=cu;LS.set('bank',{u:BANKU,e:BANK});BMC.clear()}catch{}}else if(BANKU>cu)bankCloud()}
  else if(BANK.length)bankCloud();
- if(CUR&&!ESTS[CUR]){CUR=null;VIEW='home'}writeIndex();idx();libUpgrade();setSync(SB?'Synced · '+(SBUSER&&SBUSER.email||'cloud'):'Synced to your account');render()}
+ if(CUR&&!ESTS[CUR]){CUR=null;VIEW='home'}writeIndex();idx();libUpgrade();svCloudIn(cl);setSync(SB?'Synced · '+(SBUSER&&SBUSER.email||'cloud'):'Synced to your account');render()}
 /* ---------- How to use (Settings) ---------- */
 const HELP=[
-['Finding your way around',`<p>The green sidebar is always on the left.</p><ul><li><b>Home</b> — your estimates, totals and quick buttons (New estimate, RateCheck, Compare).</li><li><b>Cost library</b> — your resources (labour, materials, plant, subcontract) and rate build-ups.</li><li><b>Rate bank</b> — real rates collected from past priced BQs.</li><li>When a project is open, its name appears under <b>Open project</b> with its screens: <b>Scope &amp; measurements, Bill of quantities, Takeoff, Summary, Resources, Tenders</b>. <b>Close project</b> takes you back to Home. With no project open those screens show greyed out — click <b>Open</b> on an estimate, or click a greyed screen to open your most recent estimate.</li><li><b>Settings</b> and <b>Log out</b> are at the bottom. The small dot beside Settings shows saving: <b>green</b> = synced to the cloud, <b>amber</b> = saved on this computer only (offline or not signed in). Hover over it for details.</li></ul>`],
+['Finding your way around',`<p>On a computer the green sidebar is always on the left. On a phone, the bar at the bottom has the main screens, and <b>More</b> opens the full menu. The phone’s back button goes back one screen.</p><ul><li><b>Home</b> — your estimates, totals and quick buttons (New estimate, RateCheck, Compare).</li><li><b>Cost library</b> — your resources (labour, materials, plant, subcontract) and rate build-ups.</li><li><b>Rate bank</b> — real rates collected from past priced BQs.</li><li>When a project is open, its name appears under <b>Open project</b> with its screens: <b>Scope &amp; measurements, Bill of quantities, Takeoff, Summary, Resources, Tenders</b>. <b>Close project</b> takes you back to Home. With no project open those screens show greyed out — click <b>Open</b> on an estimate, or click a greyed screen to open your most recent estimate.</li><li><b>Settings</b> and <b>Log out</b> are at the bottom. The small dot beside Settings shows saving: <b>green</b> = synced to the cloud, <b>amber</b> = saved on this computer only (offline or not signed in). Hover over it for details.</li></ul>`],
 ['Signing in, logging out and passwords',`<ul><li>TALLYMARK asks you to sign in every time it opens. If you’ve signed in before, your email is filled in — just type your password.</li><li>No internet? You can still sign in with the password you last used <i>on that computer</i>. Your work syncs when you’re back online. The first sign-in on a new computer needs the internet.</li><li><b>Log out</b> (bottom of the sidebar) locks the app. Your estimates stay saved.</li><li>Forgot your password? On the sign-in screen type your email and click <b>Forgot password?</b> — a reset link is emailed to you.</li></ul>`],
 ['Starting a new estimate',`<ol><li>Home → <b>New estimate</b>.</li><li>Enter the project name, client and location.</li><li>Choose the <b>mode</b>: <b>Contractor bid</b> (pricing to win work) or <b>QS pre-tender</b> (client-side estimate). This changes the default markups and how the printed bills are worded.</li><li>Pick a starting point: a blank bill, or standard GOJ-style bills (school repair &amp; renovation, or new building). You can add standard bills later with <b>Add standard bills</b>.</li></ol><p>Preliminaries in the standard bills come in as <b>lump sums</b> (1 Item each). Change each amount to suit the job.</p>`],
+['Site survey — damage assessment on your phone',`<ol><li>Home → <b>New site survey</b>, and enter the school or site. For a job you already have open, choose <b>Site survey</b>.</li><li>Add a <b>block or area</b>, then <b>Add a defect</b> and pick what is wrong.</li><li>Take photos and enter the size in <b>metres or feet</b>. Choose <b>Measured</b> or <b>Estimated</b>, and rate it Minor, Moderate, Severe or Unsafe. The works it adds to the bill are listed below. If nothing in the list fits, use <b>Something else</b> and describe the work.</li><li><b>Build the BQ</b> makes one bill for each block, with a dimension line for every defect. Lines use your rate build-ups, then the Rate bank where it has at least 2 matching rates. Lines with neither are left for you to price.</li><li>If the survey changes, press <b>Update the BQ</b>. Rates you changed, quantities you typed and lines you added are kept.</li><li><b>Damage report (PDF)</b> lists every defect with its photos, with unsafe items first.</li></ol><p>Everything saves on the phone as you go, with or without a signal, and syncs when the signal returns. Photos taken on one device show on your others after both have synced. Backup files include surveys but not photos.</p><p>For a new survey, preliminaries start as a percentage allowance on the <b>Summary</b>, with contingency as its own separate sum. To use lump-sum preliminaries, press <b>Add standard bills</b> on the bill.</p>`],
+['TALLYMARK on an Android phone',`<ol><li>Download <b>TALLYMARK.apk</b> from the Releases page on GitHub, open it and allow the install.</li><li>Open it once with a signal and sign in with the same email and password you use on the computer.</li></ol><p>After that it opens without a signal, and it updates itself. Exports open the phone’s share screen, so you can save them or send them by WhatsApp or email.</p>`],
 ['Building the bill of quantities',`<ul><li><b>Add section</b> (green button at the top of the bill) creates a new bill at the bottom, e.g. after Preliminaries add Substructure. It jumps there with the name selected — just type the new name. Click a section’s title to rename it; use ↑ ↓ to reorder, ▾ to fold it away, × to delete it.</li><li><b>Add item</b> adds a line at the end of the bill; the <b>+</b> on any line or heading inserts a new line straight below it (item letters run on in order). Type the description, quantity and unit straight into the row.</li><li><b>Edit</b> on a row opens the item’s details — how it is priced and where its quantity comes from (see the next topic).</li><li><b>Filter items</b> finds lines by description. <b>Undo</b> (or Ctrl+Z) reverses the last change.</li><li>The black pill at the top shows the net total. The bar along the bottom splits it into labour, materials, plant and subcontract.</li><li>The <b>Mix</b> bar on each row shows that rate’s labour / materials / plant / subcontract split.</li></ul>`],
 ['Pricing an item (Edit)',`<p><b>How it’s priced</b></p><ul><li><b>Rate build-up</b> — pick a build-up from your Cost library (e.g. “Concrete 1:2:4 in strip footings”). The rate updates whenever your resource prices change.</li><li><b>Manual rate</b> — type a rate and say how it splits between labour, materials, plant and subcontract.</li><li>A row showing <b>Missing build-up</b> has no rate yet.</li></ul><p><b>Where the quantity comes from</b></p><ul><li><b>Direct</b> — you type it.</li><li><b>Dimension sheet</b> — add dimension lines (times × length × width × height); they are added up for you, like a QS dim paper.</li><li><b>Takeoff</b> — the quantity comes from measurements on a drawing (see Takeoff).</li></ul><p><b>Type of item</b>: <b>Measured work</b>, <b>Provisional sum</b> or <b>PC sum</b> (with its % for profit &amp; attendance). Provisional and PC sums are kept out of overheads and profit.</p>`],
 ['Auto-price, Market column and RateCheck',`<ul><li><b>Auto-price</b> tries each unpriced item against your rate build-ups first, then the middle of matching real rates in your Rate bank (needs at least 2 with the same unit). A results window lists what it priced and what it couldn’t, and why. Always look over the matches. Lump sums (unit <i>sum</i> or <i>item</i>, e.g. preliminaries) are never guessed — type your amount straight into the <b>Rate</b> box.</li><li>The <b>Market</b> column shows the middle (median) of the real rates in your Rate bank for similar items, brought up to today’s prices. Use it to spot rates that are too high or too low.</li><li><b>Check a rate</b> / <b>RateCheck</b>: type a description, unit and a contractor’s rate. TALLYMARK compares it with your Rate bank and build-ups (allowing for normal contractor overheads and profit) and tells you whether it looks fair, high or low.</li></ul>`],
