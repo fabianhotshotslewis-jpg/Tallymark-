@@ -38,7 +38,7 @@ Each signed-in person can read and write only their own rows.
 Download **TALLYMARK-Setup.exe** from the [Releases page](https://github.com/fabianhotshotslewis-jpg/Tallymark/releases/latest) and install it. The desktop app checks this repository for a newer `index.html` when it opens and every 30 minutes, downloads it, and offers to reload — no reinstall needed. A new installer is only built when a version tag (`v1.0.1`, …) is pushed.
 
 ## Android app
-Download **TALLYMARK.apk** from the [Releases page](https://github.com/fabianhotshotslewis-jpg/Tallymark-/releases) and open it on the phone. It opens the live page, keeps a copy for offline use and updates itself, so a new APK is only needed when `.github/workflows/build-android.yml` changes (push a tag such as `apk-2`). `android-signing/` holds a debug key for direct installs only; Google Play needs its own private key.
+Download **TALLYMARK.apk** from the [Releases page](https://github.com/fabianhotshotslewis-jpg/Tallymark-/releases) and open it on the phone. It opens the live page, keeps a copy for offline use and updates itself, so a new APK is only needed when `.github/workflows/build-android.yml` changes, and changing that file on `main` builds and publishes one. `android-signing/` holds a debug key for direct installs only; Google Play needs its own private key.
 
 ## Site survey
 Surveys and their photos are stored in `forge_docs` (keys `v_…` and `ph_…`), so the table above is all they need.

@@ -1,10 +1,11 @@
 name: Build Android app
 # The app opens the live TALLYMARK page and keeps a copy for offline use, so it updates itself.
-# A new APK is only needed when this wrapper changes: push a tag like apk-2.
+# A new APK is only needed when this wrapper changes, so only a change to this file builds one.
 on:
   workflow_dispatch:
   push:
-    tags: ['apk-*']
+    branches: [main]
+    paths: ['.github/workflows/build-android.yml']
 permissions:
   contents: write
 jobs:
@@ -59,10 +60,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: TALLYMARK-apk, path: TALLYMARK.apk }
       - name: Publish to the Releases page
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          name: TALLYMARK for Android (${{ github.ref_name }})
+          tag_name: apk-${{ github.run_number }}
+          name: TALLYMARK for Android (build ${{ github.run_number }})
           body: Download **TALLYMARK.apk** on an Android phone and open it to install. Open it once with a signal and sign in. It then works offline and updates itself.
           files: TALLYMARK.apk
           make_latest: 'false'
