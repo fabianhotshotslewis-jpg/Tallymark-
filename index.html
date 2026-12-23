@@ -186,6 +186,7 @@ table.mt{width:100%;border-collapse:collapse;font-size:14px}.mt td,.mt th{paddin
 </style>
 <style>
 /* site survey */
+.gerr{font-size:15px;font-weight:600;color:light-dark(#b91c1c,#ff9c94)}.gerr:empty{display:none}
 .gexit{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));min-height:44px;padding:8px 18px;border:1px solid #9cc7b3;border-radius:9px;background:#0f2a1f;color:#fff;font:600 15px "Instrument Sans",sans-serif;cursor:pointer}
 .svw{max-width:760px;display:grid;gap:12px;align-content:start}.svw h1{font-size:clamp(30px,7vw,42px);overflow-wrap:anywhere}.svw h2{font-size:22px}.svh{margin-top:10px!important}
 .svst{font-size:13px;font-weight:600}.svk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-block:1px solid var(--line);padding:12px 0}.svk b{display:block;font:800 30px/1 "Sofia Sans Condensed",sans-serif}.svk span{font-size:13px;color:var(--mut)}
@@ -2828,7 +2829,7 @@ function tabsHTML(e){const I=(v,l,ic)=>`<button data-act="view" data-v="${v}" ar
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-tabmenu]'))setTimeout(()=>document.body.classList.add('navopen'),0)});
 
 /* ---------- self-update (hosted copy checks for a newer version) ---------- */
-const APPVER='20261223033201';let UPD=null;
+const APPVER='20261223033833';let UPD=null;
 async function checkUpdate(){if(!STANDALONE||!/^https?:$/.test(location.protocol)||UPD)return;
  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(new RegExp('const APP'+'VER=.([0-9]+).'));
   if(m&&m[1]!==APPVER&&m[1]!=='dev'){UPD=m[1];if(document.hidden&&!CUR){location.replace(location.pathname+'?v='+UPD);return}
@@ -2925,9 +2926,21 @@ function gateEnter(){setUnlocked();gateHide();render()}
 function gateShow(mode){GATE.mode=mode||'login';const g=$('#gate');if(!g)return;g.hidden=false;
  const head=`<div class="gl">${LOGOF}<span>TALLY<b style="color:#c9971f">MARK</b></span></div>`,L=LS.get('lock'),known=(SBUSER&&SBUSER.email)||(L&&L.email)||'';
  if(mode==='wait'){g.innerHTML=`<div class="gsplash">${LOGOF}<h1>TALLY<span style="color:#d4a62a">MARK</span></h1><p>CONNECTING…</p><div class="gbar"><i></i></div></div>`;return}
- if(mode==='recover'){g.innerHTML=`<form class="gcard" id="gForm">${head}<h2>Set a new password</h2><label class="f">New password<input id="gPass" type="password" autocomplete="new-password" minlength="6" required></label><div id="gMsg" class="mut" style="font-size:14px"></div><button class="btn pri" type="submit">Save password</button></form>`;
-  $('#gForm').onsubmit=async ev=>{ev.preventDefault();const pw=$('#gPass').value;if(pw.length<6){$('#gMsg').textContent='Use at least 6 characters.';return}const{data,error}=await SB.auth.updateUser({password:pw});if(error){$('#gMsg').textContent=error.message;return}
-   if(data&&data.user){SBUSER=data.user;UID=data.user.id;await saveLock(data.user.email,pw)}RESET='';toast('Password saved. Use it on your phone and computer');gateEnter();cloudMerge()};return}
+ if(mode==='recover'){if(g.querySelector('#gNew'))return;const who=(SBUSER&&SBUSER.email)||known;g.innerHTML=`<form class="gcard" id="gForm" novalidate>${head}<h2 id="gNew">Set a new password</h2>${who?`<p class="mut" style="margin:-6px 0 0;font-size:14px">For ${esc(who)}</p>`:''}<label class="f">New password (at least 6 characters)<input id="gPass" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false"></label><label class="row" style="font-size:15px;min-height:44px"><input type="checkbox" id="gShow" style="width:22px;min-height:22px;height:22px"> Show password</label><div id="gMsg" class="gerr" role="alert"></div><button class="btn pri" type="submit" style="min-height:50px">Save password</button><button class="glink" type="button" id="gAgain" hidden>Send me a new reset link</button></form>`;
+  $('#gShow').onchange=ev=>{$('#gPass').type=ev.target.checked?'text':'password'};
+  const say=(t,again)=>{$('#gMsg').textContent=t;$('#gAgain').hidden=!again;const B=$('#gForm .btn.pri');B.disabled=false;B.textContent='Save password'};
+  const enter=async(u,pw,t)=>{if(u){SBUSER=u;UID=u.id;await saveLock(u.email,pw)}RESET='';toast(t);gateEnter();cloudMerge()};
+  $('#gAgain').onclick=()=>{RESET='';gateShow('login');if(who)$('#gEmail').value=who;$('#gMsg').textContent='Tap Forgot password? to get a new link.'};
+  $('#gForm').onsubmit=async ev=>{ev.preventDefault();const pw=$('#gPass').value;if(pw.length<6){say('That password is too short. Use at least 6 characters.');return}
+   const B=$('#gForm .btn.pri');B.disabled=true;B.textContent='Saving…';$('#gMsg').textContent='';
+   try{const{data,error}=await Promise.race([SB.auth.updateUser({password:pw}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),20000))]);
+    if(!error){await enter(data&&data.user,pw,'Password saved. Use it on your phone and computer');return}
+    const c=error.code||'',t=error.message||'';
+    if(c==='same_password'||/different from the old/i.test(t)){await enter(SBUSER,pw,'That is already your password, so you’re signed in');return}
+    if(/session|jwt|token|expired/i.test(c+' '+t))say('This reset link has expired or was already used. Get a new one below.',true);
+    else if(/fetch|network/i.test(t))say('No connection. Check your internet, then tap Save password again.');
+    else say('Not saved: '+t)}
+   catch(err){say(/timeout|fetch|network/i.test(String(err&&err.message))?'No answer from the sign-in service. Check your internet, then tap Save password again.':'Not saved: '+(err&&err.message||'unknown error'))}};return}
  if(mode==='offline'){g.innerHTML=`<form class="gcard" id="gForm" novalidate>${head}<h2>Sign in</h2><p class="mut" style="margin:-6px 0 0;font-size:14px">${L?'You’re offline. Sign in with the password you last used on this computer — your work syncs when you’re back online.':'You’re offline and haven’t signed in on this computer yet.'}</p>
    ${L?`<label class="f">Email<input id="gEmail" type="email" autocomplete="username" value="${esc(L.email)}"></label><label class="f">Password<input id="gPass" type="password" autocomplete="current-password"></label>`:''}
    <div id="gMsg" class="mut" style="font-size:14px"></div>${L?'<button class="btn pri" type="submit">Sign in</button>':''}
