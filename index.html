@@ -1166,7 +1166,7 @@ function docRead(text){const D=docClauses(text),B=DC_BILL.map(()=>[]),left=[],as
  if(rooms.some(r=>/positive pressure|clean ?room|steril/i.test(r))&&!B[16].length)sug.push({b:DC_BILL[16],d:'Filtered air supply to keep the positive pressure room under pressure',u:'sum',asm:'',why:'A positive pressure room is listed, but its air system is not described'});
  if(rooms.length)ask.unshift(`Length, width and height of each room, to measure the walls, render and paint: ${rooms.join(', ')}`);
  if(drawings)ask.push('The document relies on drawings for the quantities. Measure them on Takeoff, or enter sizes');
- const tt=D.title?D.title.toLowerCase().replace(/(^|\s)([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Of|And|The|For|To|In|At|On)\b/g,x=>x.toLowerCase()):'',ab=[...new Set((text.match(/\b[A-Z]{4,}\b/g)||[]))].filter(x=>(text.match(new RegExp('\\b'+x+'\\b','g'))||[]).length>4&&D.C.some(c=>!c.head&&c.t.includes(x)));
+ const tt=D.title?D.title.toLowerCase().replace(/(^|\s)([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Of|And|The|For|To|In|At|On)\b/g,x=>x.toLowerCase()):'',ab=[...new Set((text.match(/\b[A-Z]{4,}\b/g)||[]))].filter(x=>(text.match(new RegExp('\\b'+x+'\\b','g'))||[]).length>4&&D.C.some(c=>!c.head&&c.t.includes(x))&&!new RegExp('\\b'+x.charAt(0)+'?'+x.slice(1).toLowerCase()+'\\b|\\b'+x.toLowerCase()+'\\b').test(text));
  let title=srCap(tt);ab.forEach(x=>title=title.replace(new RegExp('\\b'+x+'\\b','i'),x));const loc=(String(text).replace(/\s+/g,' ').replace(/(\d) (st|nd|rd|th)\b/g,'$1$2').match(/\blocated (?:at|in|on) ([^.;]{8,170})/i)||[])[1];
  const secs=DC_BILL.map((n,i)=>({heading:n,items:B[i].sort((a,b)=>a.rk-b.rk).map(({rk,...x})=>x)})).filter(s=>s.items.length);
  return{sections:secs,left,ask,sug,excl:[],rooms,rules,title,summary:`${title||'Works described in the document'}${loc?', at '+loc.replace(/^the /,'the ').trim():''}.${rooms.length?` Rooms to be formed: ${rooms.join(', ')}.`:''}`}}
@@ -1401,7 +1401,7 @@ function scopeWord(e){const S=scopeOf(e),BR=LIB.brand||{};const L=(k,t)=>(S[k]||
  const html=`<html><head><meta charset="utf-8"><title>${esc(S.title||e.name)}</title><style>body{font-family:Arial;font-size:11pt}h1{font-size:18pt;color:#086b45}h2{font-size:13pt;color:#086b45;margin-top:16pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 6px;font-size:10pt;vertical-align:top}th{background:#eee;text-align:left}</style></head><body>
  ${BR.company?`<p><b>${esc(BR.company)}</b>${BR.address?'<br>'+esc(BR.address):''}</p>`:''}<h1>Scope of works — ${esc(S.title||e.name)}</h1><p>${esc(e.client||'')}${e.loc?' · '+esc(e.loc):''}</p>${S.summary?`<p>${esc(S.summary)}</p>`:''}
  ${S.sections.map((s,i)=>`<h2>${i+1}. ${esc(s.heading)}</h2><table><tr><th style="width:40px">Item</th><th>Description</th><th style="width:60px">Unit</th><th style="width:70px">Qty</th></tr>${s.items.map((it,k)=>`<tr><td>${String.fromCharCode(65+k%26)}</td><td>${esc(it.description)}</td><td>${esc(it.unit)}</td><td>${esc(it.qty||'TBM')}</td></tr>`).join('')}</table>`).join('')}
- ${L('assumptions','Assumptions')}${L('exclusions','Exclusions')}${L('siteChecks','Site checks')}${BR.preparedBy?`<p style="margin-top:24pt">Prepared by: ${esc(BR.preparedBy)}</p>`:''}</body></html>`;
+ ${L('assumptions','Assumptions')}${L('exclusions','Exclusions')}${L('siteChecks','Questions to settle')}${(S.sug||[]).length?`<h2>Not stated in the document or notes — confirm if needed</h2><ul>${S.sug.map(x=>`<li>${esc(x.d)} (${esc(x.b)}). ${esc(x.why)}</li>`).join('')}</ul>`:''}${BR.preparedBy?`<p style="margin-top:24pt">Prepared by: ${esc(BR.preparedBy)}</p>`:''}</body></html>`;
  dl(fname(e,'doc').replace(/\.doc$/,' - scope of works.doc'),html)}
 
 /* ---------- Arithmetic check of a BQ as printed: every line, every page total, the summary and the grand total ---------- */
@@ -3369,7 +3369,7 @@ function tabsHTML(e){if(!['sv','ws','sum','sc','tk','rs','td','rcx'].includes(VI
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-tabmenu]'))setTimeout(()=>document.body.classList.add('navopen'),0)});
 
 /* ---------- self-update (hosted copy checks for a newer version) ---------- */
-const APPVER='20261224210015';let UPD=null;
+const APPVER='20261224211029';let UPD=null;
 async function checkUpdate(){if(!STANDALONE||!/^https?:$/.test(location.protocol)||UPD)return;
  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(new RegExp('const APP'+'VER=.([0-9]+).'));
   if(m&&m[1]!==APPVER&&m[1]!=='dev'){UPD=m[1];if(document.hidden&&!CUR){location.replace(location.pathname+'?v='+UPD);return}
