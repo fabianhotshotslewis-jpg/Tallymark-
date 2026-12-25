@@ -21,6 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sa
 h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
 .band{padding:clamp(20px,3vw,40px) max(4vw,14px)}.scroll{overflow-x:auto}.mut{color:var(--mut)}.num{text-align:right;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:760px){.mbox footer:has(>.btn:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}.mbox footer:has(>.btn:nth-child(4))>.btn{width:100%}}
 </style>
 </head>
 <body>
@@ -3586,7 +3587,7 @@ function tabsHTML(e){if(!['sv','ws','sum','sc','tk','rs','td','rcx'].includes(VI
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-tabmenu]'))setTimeout(()=>document.body.classList.add('navopen'),0)});
 
 /* ---------- self-update (hosted copy checks for a newer version) ---------- */
-const APPVER='20261225002251';let UPD=null;
+const APPVER='20261225002937';let UPD=null;
 async function checkUpdate(){const DT=!!window.tallymarkDesktop;if(!STANDALONE||!(DT||/^https?:$/.test(location.protocol))||UPD)return;
  try{const r=await fetch(DT?'https://raw.githubusercontent.com/fabianhotshotslewis-jpg/Tallymark-/main/index.html?t='+Date.now():location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(new RegExp('const APP'+'VER=.([0-9]+).'));
   if(m&&m[1]!==APPVER&&m[1]!=='dev'&&!(DT&&m[1]<APPVER)){UPD=m[1];if(!DT&&document.hidden&&!CUR){location.replace(location.pathname+'?v='+UPD);return}
