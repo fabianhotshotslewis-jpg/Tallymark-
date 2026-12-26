@@ -2568,7 +2568,10 @@ async function girderOutGet(c){const row=await wsRowGet('girder-out:'+c);return(
 async function girderOutPut(c,data){await wsRowPut('girder-out:'+c,data)}
 const normGCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^(.{4})(.{4}).*$/,'$1-$2');
 /* PROMETHEUS: contractors' rates from signed BQs. Read only: nothing is ever written to the PROMETHEUS workspace */
-async function promGet(c){const row=await wsRowGet(c);return row&&row.data||null}
+async function promGet(c){const row=await wsRowGet(c);const d=row&&row.data;if(!d)return null;
+ // PROMETHEUS stores each project as its own record (CODE:p:<id>) next to a small header: put them back together
+ if(d.v===2||Array.isArray(d.order)){const st=await wsRpc('ws_parts',{p_code:c});if(!st.missing&&Array.isArray(st.value)){const codes=st.value.map(x=>x.code).filter(x=>x.indexOf(c+':p:')===0);const got=codes.length?((await wsRpc('ws_get_many',{p_codes:codes})).value||[]):[];const byId=new Map();got.forEach(r=>{if(r&&r.data&&r.data.id)byId.set(r.data.id,r.data)});(d.projects||[]).forEach(p=>{const q=byId.get(p.id);if(!q||(p.updatedAt||0)>(q.updatedAt||0))byId.set(p.id,p)});const del=new Set(d.deletedProjectIds||[]);const order=(d.order||[]).filter(id=>byId.has(id));byId.forEach((p,id)=>{if(!order.includes(id))order.push(id)});return Object.assign({},d,{projects:order.filter(id=>!del.has(id)).map(id=>byId.get(id))})}}
+ return d}
 const PM_DEMO=/^proj-(?:hwt-hub|mandeville-clinic)$/,PM_GEN=/^(?:schools?|high|primary|infants?|junior|technical|all|age|basic|early|childhood|institute|repairs?|emergency|works?|project|contract|roof|building|block|phase|bq|hurricane|melissa|refurbish\w*|renovation|rehabilitation|construction|to|the|and|of|at|for|in|a|\d+)$/;
 const pmKey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!PM_GEN.test(w));
 // only priced, measured or lump-sum work: no provisional sums, contingency, omitted lines, or totals standing in for a whole bill
