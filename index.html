@@ -2541,13 +2541,34 @@ function girderQty(text){const out={project:'',lines:[]};const t=String(text).re
  if(!rows.length||!/^item$/i.test(rows[0][0])||!/unit/i.test(rows[0][1]||''))throw new Error('not GIRDER');
  const D={'Excavation (cut, in place)':'Excavation to formation level','Filling (compacted)':'Filling, deposited and compacted in layers','Topsoil strip':'Strip topsoil and set aside'};
  rows.slice(1).forEach(r=>{const q=parseFloat(r[2]);if(!r[0]||!(q>0))return;out.lines.push({desc:D[r[0]]||(/^Reinforcement /.test(r[0])?r[0]+' — cut, bent and fixed':r[0]),unit:String(r[1]).replace('³','3').replace('²','2'),qty:q})});return out}
+// Shared cloud rows (prometheus_workspaces) are read and saved only through database functions that need the
+// exact code, so nobody can list, read or delete other rows. Until those functions exist the table is used directly.
+async function wsRpc(fn, body) {
+  const r = await fetch(SUPA_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SUPA_KEY, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
+  if (r.status === 404) return { missing: true };
+  if (!r.ok) throw new Error('cloud ' + r.status);
+  const t = await r.text(); return { value: t ? JSON.parse(t) : null };
+}
+async function wsRowGet(fullCode) {
+  const x = await wsRpc('ws_get', { p_code: fullCode });
+  if (!x.missing) return x.value;
+  const r = await fetch(SUPA_URL + '/rest/v1/prometheus_workspaces?select=data,updated_at&code=eq.' + encodeURIComponent(fullCode), { headers: { apikey: SUPA_KEY, Accept: 'application/json' }, cache: 'no-store' });
+  if (!r.ok) throw new Error('cloud ' + r.status);
+  const a = await r.json(); return a && a[0] ? a[0] : null;
+}
+async function wsRowPut(fullCode, data) {
+  const at = new Date().toISOString();
+  const x = await wsRpc('ws_put', { p_code: fullCode, p_data: data, p_updated_at: at });
+  if (!x.missing) return;
+  const r = await fetch(SUPA_URL + '/rest/v1/prometheus_workspaces?on_conflict=code', { method: 'POST', headers: { apikey: SUPA_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ code: fullCode, data, updated_at: at }]) });
+  if (!r.ok) throw new Error('cloud ' + r.status);
+}
 /* GIRDER outbox: materials lists sent from GIRDER with "Send to TALLYMARK", found by link code */
-const GIRDER_OUT=c=>SUPA_URL+'/rest/v1/prometheus_workspaces?code=eq.'+encodeURIComponent('girder-out:'+c);
-async function girderOutGet(c){const r=await fetch(GIRDER_OUT(c)+'&select=data',{headers:{apikey:SUPA_KEY,Accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error('cloud '+r.status);const a=await r.json();return(a&&a[0]&&a[0].data)||{app:'GIRDER',items:[]}}
-async function girderOutPut(c,data){const r=await fetch(SUPA_URL+'/rest/v1/prometheus_workspaces?on_conflict=code',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{code:'girder-out:'+c,data,updated_at:new Date().toISOString()}])});if(!r.ok)throw new Error('cloud '+r.status)}
+async function girderOutGet(c){const row=await wsRowGet('girder-out:'+c);return(row&&row.data)||{app:'GIRDER',items:[]}}
+async function girderOutPut(c,data){await wsRowPut('girder-out:'+c,data)}
 const normGCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^(.{4})(.{4}).*$/,'$1-$2');
 /* PROMETHEUS: contractors' rates from signed BQs. Read only: nothing is ever written to the PROMETHEUS workspace */
-async function promGet(c){const r=await fetch(SUPA_URL+'/rest/v1/prometheus_workspaces?code=eq.'+encodeURIComponent(c)+'&select=data',{headers:{apikey:SUPA_KEY,Accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error('cloud '+r.status);const a=await r.json();return a&&a[0]&&a[0].data||null}
+async function promGet(c){const row=await wsRowGet(c);return row&&row.data||null}
 const PM_DEMO=/^proj-(?:hwt-hub|mandeville-clinic)$/,PM_GEN=/^(?:schools?|high|primary|infants?|junior|technical|all|age|basic|early|childhood|institute|repairs?|emergency|works?|project|contract|roof|building|block|phase|bq|hurricane|melissa|refurbish\w*|renovation|rehabilitation|construction|to|the|and|of|at|for|in|a|\d+)$/;
 const pmKey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!PM_GEN.test(w));
 // only priced, measured or lump-sum work: no provisional sums, contingency, omitted lines, or totals standing in for a whole bill
