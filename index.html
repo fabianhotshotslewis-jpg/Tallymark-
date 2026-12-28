@@ -1671,7 +1671,16 @@ function scopeWord(e){const S=scopeOf(e),BR=LIB.brand||{};const L=(k,t)=>(S[k]||
  dl(fname(e,'doc').replace(/\.doc$/,' - scope of works.doc'),html)}
 
 /* ---------- Arithmetic check of a BQ as printed: every line, every page total, the summary and the grand total ---------- */
-function bqAudit(rows){const A={lines:0,lineErr:[],pages:[],pageErr:[],sumErr:[],total:null,stated:null,summary:0,hasSummary:false};if(!rows)return A;
+function bqAudit(rows){const A={lines:0,lineErr:[],pages:[],pageErr:[],sumErr:[],total:null,stated:null,summary:0,hasSummary:false,lost:[]};if(!rows)return A;
+ const T=bqTidy(rows);if(T.some(r=>r.k==='page')){let cnt=0,run=0,n=0,sh='';const end=()=>{if(cnt&&run)A.pages.push({n:++n,printed:null,calc:run,lines:cnt});cnt=run=0};
+  for(const r of T){if(r.sh){end();sh=r.sh}if(r.k==='page'){const p={n:++n,sh,printed:num(r.amount),calc:r.calc,lines:r.n};A.pages.push(p);if(Math.abs(p.calc-p.printed)>.5)A.pageErr.push(p);cnt=run=0;continue}
+   if(r.k==='group'){if(r.calc&&Math.abs(r.calc-num(r.amount))>=1)A.sumErr.push({n:0,label:(sh?sh+' — ':'')+(r.desc||'collection'),summary:num(r.amount),page:r.calc});A.hasSummary=true;continue}
+   if(r.k){if(r.k!=='page')A.hasSummary=true;if(r.was!=null)A.sumErr.push({n:0,label:(sh?sh+' — ':'')+r.desc,summary:num(r.amount),page:r.was});continue}
+   const q=r.qty,rt=r.rate,am=r.amount;if(q==null&&rt==null&&am==null)continue;
+   if(rt!=null&&am!=null){A.lines++;const v=(q==null?1:q)*rt;if(Math.abs(v-am)>.5)A.lineErr.push({page:n+1,ref:r.ref||'',desc:r.desc,q:q==null?1:q,rt,am,calc:v})}
+   run+=am!=null?am:q!=null&&rt!=null?q*rt:0;cnt++}
+  end();A.lost=T.lost;A.stated=T.stated;A.summary=A.pages.reduce((a,p)=>a+(p.printed??p.calc),0);
+  if(A.stated!=null)A.total={printed:A.stated,calc:A.summary,ok:Math.abs(A.stated-A.summary)<1};return A}
  let run=0,page=1,inSum=false,sumTot=0,cnt=0,part=false,mk=0;const tol=v=>0.5,GS=rows.some(r=>/^\s*general summary\s*$/i.test(r.desc||''));
  for(const r of rows){const d=String(r.desc||'').trim();
   if(r.sh){inSum=part=false;if(cnt&&run)A.pages.push({n:page++,printed:null,calc:run,lines:cnt});run=cnt=mk=0}
@@ -1699,11 +1708,12 @@ function auditHTML(e){const S=e.importSrc;if(!S)return `<div class="box"><h3>Ari
  const A=bqAudit(S.rows),ok=(c)=>`<span style="color:var(--acc);font-weight:700">✓ ${c}</span>`,bad=(c)=>`<span style="color:#b91c1c;font-weight:700">✗ ${c}</span>`;
  const lines=A.lineErr.length?bad(`${A.lineErr.length} of ${A.lines} lines: quantity × rate ≠ amount`):ok(`All ${A.lines} lines: quantity × rate = amount`);
  const pc=A.pages.filter(p=>p.printed!=null).length;const pages=!pc?'<span class="mut">No page totals (“Carried to …”) found</span>':A.pageErr.length?bad(`${A.pageErr.length} of ${pc} page totals don’t add up`):ok(`All ${pc} page totals add up`);
- const summ=!A.hasSummary?'<span class="mut">No General Summary found</span>':A.sumErr.length?bad(`${A.sumErr.length} General Summary entr${A.sumErr.length===1?'y doesn’t':'ies don’t'} match the page totals`):ok('General Summary matches every page total');
+ const summ=A.lost.length?bad(`${A.lost.length} page total${A.lost.length===1?' was':'s were'} never carried forward to a collection or the summary`):!A.hasSummary?'<span class="mut">No General Summary found</span>':A.sumErr.length?bad(`${A.sumErr.length} General Summary entr${A.sumErr.length===1?'y doesn’t':'ies don’t'} match the page totals`):ok('General Summary matches every page total');
  const tot=!A.total?'<span class="mut">No printed grand total found</span>':A.total.ok?ok(`Grand total adds up: J$${money(A.total.printed)}`):bad(`Grand total printed J$${money(A.total.printed)} but the summary adds up to J$${money(A.total.calc)} (difference J$${money(A.total.printed-A.total.calc)})`);
  const det=[...A.lineErr.map(x=>`<tr><td>Sheet ${x.page}${x.ref?' · '+esc(x.ref):''}</td><td>${esc(x.desc.slice(0,80))}</td><td class="num">${qf(x.q)} × ${money(x.rt)} = <b>${money(x.calc)}</b></td><td class="num">${money(x.am)}</td><td class="num" style="color:#b91c1c">${money(x.am-x.calc)}</td></tr>`),
   ...A.pageErr.map(p=>`<tr><td>Sheet ${p.n}</td><td>Page total (“Carried to summary”)</td><td class="num">lines add up to <b>${money(p.calc)}</b></td><td class="num">${money(p.printed)}</td><td class="num" style="color:#b91c1c">${money(p.printed-p.calc)}</td></tr>`),
-  ...A.sumErr.map(x=>`<tr><td>Summary</td><td>From Sheet No. ${x.n}</td><td class="num">${x.page==null?'no such page total':'page total <b>'+money(x.page)+'</b>'}</td><td class="num">${money(x.summary)}</td><td class="num" style="color:#b91c1c">${x.page==null?'':money(x.summary-x.page)}</td></tr>`)].join('');
+  ...A.lost.map(x=>`<tr><td>${esc(x.S||'Bill')}</td><td>Page total never carried forward (${esc(x.h)})</td><td class="num">page total <b>${money(x.a)}</b></td><td class="num">left out</td><td class="num" style="color:#b91c1c">${money(-x.a)}</td></tr>`),
+  ...A.sumErr.map(x=>`<tr><td>Summary</td><td>${x.label?esc(x.label):'From Sheet No. '+x.n}</td><td class="num">${x.page==null?'no such page total':'page total <b>'+money(x.page)+'</b>'}</td><td class="num">${money(x.summary)}</td><td class="num" style="color:#b91c1c">${x.page==null?'':money(x.summary-x.page)}</td></tr>`)].join('');
  return `<div class="box"><h3>Arithmetic check — the BQ as printed</h3><div style="display:grid;gap:6px;font-size:15px">${lines}${pages}${summ}${tot}</div>
   ${det?`<div class="scroll" style="margin-top:12px"><table class="mt"><thead><tr><th>Where</th><th>Line</th><th class="num">Should be</th><th class="num">Printed</th><th class="num">Difference</th></tr></thead><tbody>${det}</tbody></table></div>`:''}
   <p class="mut" style="font-size:12.5px;margin-bottom:0">Checked from ${esc(S.name||'the imported file')} exactly as printed — before TALLYMARK corrects anything. In the bill, lines are kept at the printed amount.</p></div>`}
@@ -2484,7 +2494,7 @@ async function importSheet(title,cb,allowPdf,grid){const file=await pickFile(all
  if(!window.XLSX){toast('The spreadsheet reader is still loading — try again in a moment');return}
  if(!wb)try{wb=XLSX.read(await file.arrayBuffer(),{type:'array'})}catch{toast('Could not read that file. Save it as .xlsx or .csv and try again.');return}
  if(grid==='sheet'&&!shInfo){const G=shList(wb.SheetNames.flatMap(n=>shSplit(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true}))));if(G.aoa.slice(1).some(r=>r[3]!=='')){shInfo=G;wb={SheetNames:['Rates'],Sheets:{Rates:XLSX.utils.aoa_to_sheet(G.aoa)}}}}
- let sh=wb.SheetNames.find(n=>!/claim|valuation|ipc|payment|certificate|variation|interim|cert\b|account/i.test(n))||wb.SheetNames[0],aoa,hdr,map;const load=()=>{aoa=XLSX.utils.sheet_to_json(wb.Sheets[sh],{header:1,defval:'',raw:true});hdr=guessHdr(aoa);map=guessCols(aoa[hdr]||[],aoa,hdr);if(shInfo){hdr=0;map={ref:0,desc:1,unit:2,qty:-1,rate:3,amount:-1}}};load();const hid=n=>{const w=wb.Workbook&&wb.Workbook.Sheets&&wb.Workbook.Sheets[wb.SheetNames.indexOf(n)];return !!(w&&w.Hidden)},shown=wb.SheetNames.some(n=>!hid(n)),notBill=n=>/claim|valuation|ipc|payment|certificate|variation|interim|cert\b|account|\bdim(?:ension)?s?\.? ?sheets?\b|\btake ?-?off\b/i.test(n)||shown&&hid(n);let allSheets=wb.SheetNames.filter(n=>!notBill(n)).length>1;
+ let sh=wb.SheetNames.find(n=>!NOTBILL.test(n))||wb.SheetNames[0],aoa,hdr,map;const load=()=>{aoa=XLSX.utils.sheet_to_json(wb.Sheets[sh],{header:1,defval:'',raw:true});hdr=guessHdr(aoa);map=guessCols(aoa[hdr]||[],aoa,hdr);if(shInfo){hdr=0;map={ref:0,desc:1,unit:2,qty:-1,rate:3,amount:-1}}};load();const hid=n=>{const w=wb.Workbook&&wb.Workbook.Sheets&&wb.Workbook.Sheets[wb.SheetNames.indexOf(n)];return !!(w&&w.Hidden)},shown=wb.SheetNames.some(n=>!hid(n)),notBill=n=>NOTBILL.test(n)||shown&&hid(n);let allSheets=wb.SheetNames.filter(n=>!notBill(n)).length>1;
  const F=[['ref','Item ref'],['desc','Description'],['unit','Unit'],['qty','Quantity'],['rate','Rate'],['amount','Amount']];
  const body=()=>{const width=Math.max(...aoa.slice(0,60).map(r=>r.length),1);const hrow=aoa[hdr]||[];const opts=v=>`<option value="-1">—</option>`+Array.from({length:width},(_,i)=>`<option value="${i}" ${i==v?'selected':''}>${colName(i)}${hrow[i]?' · '+esc(String(hrow[i]).slice(0,24)):''}</option>`).join('');
   const prev=aoa.slice(hdr+1).filter(r=>r.some(v=>v!=='')).slice(0,8);
@@ -2503,11 +2513,87 @@ async function importSheet(title,cb,allowPdf,grid){const file=await pickFile(all
 let pickRes=null;function pickFile(accept){return new Promise(res=>{const i=$('#fileAny');i.value='';i.accept=accept;pickRes=res;i.click()})}
 $('#fileAny').addEventListener('change',ev=>{const f=ev.target.files[0];if(pickRes){pickRes(f||null);pickRes=null}});
 // Read a priced BQ: the printed AMOUNT is the truth — lump sums, amount-only lines and qty×rate slips are all brought in at the amount shown.
-const IMPV=4;// version of the BQ reader — raise it whenever the reading rules improve
+/* Sort the rows of a BQ before anything is priced: which rows are work, which only repeat money already counted (page totals,
+   collections, summaries) and which are page furniture (the project name and address printed at the top of every page).
+   A row's label is not enough: many bills print a page total as "BQ5", as the name of the bill, or with no label, so the arithmetic decides. */
+const NOTBILL=/claim|valuation|ipc|payment|certificate|variation|interim|cert\b|account|cover ?sheet|material.*site|\bdim(?:ension)?s?\.?[ _]?sheets?\b|(?:^|[^a-z])take[ _-]*off/i;
+const bqN=s=>String(s||'').replace(/\(.*?\)/g,'').toUpperCase().replace(/&/g,' AND ').replace(/^\s*[A-Z]\d*\s*[:.\-]?\s*(?=[A-Z]{3})/,(m,i,t)=>/^\s*[A-Z]\d*[\s:.\-]/.test(m)?'':m).replace(/S\b/g,'').replace(/[^A-Z]/g,'');
+function bqTidy(rows){if(!rows||!rows.length||rows.tidy)return rows||[];
+ let sh='';const R=rows.map(r=>{if(r.sh)sh=r.sh;const n={ref:'',unit:'',qty:null,rate:null,amount:null,...r,desc:String(r.desc||'').replace(/[….]{3,}/g,'').trim(),S:sh};n.unit=String(n.unit||'').trim();n.ref=String(n.ref||'').trim();delete n.sh;return n});
+ const priced=r=>r.amount!=null&&num(r.amount)>0,isSum=s=>/summary/i.test(s||''),skip=s=>NOTBILL.test(s||'')&&R.some(r=>!NOTBILL.test(r.S||'')&&priced(r));
+ const sumOK=R.some(r=>!isSum(r.S)&&!skip(r.S)&&priced(r)),near=(a,b)=>Math.abs(a-b)<1;
+ const HD=r=>/^(?:item|description|particulars)$/i.test(r.desc),text=r=>r.desc&&r.qty==null&&r.rate==null&&r.amount==null&&!r.unit;
+ const CODE=/^(?:page\s*(?:no\.?)?\s*)?(?:bq|gs|bs|p|bill|page)\s*[\/.\-]?\s*\d+[a-z]?(?:\/\d+)?$/i,FROM=/^(?:carr\w+\s+|brought\s+)?from\b.{0,24}$|^from (?:page|sheet)\b|^page\b.*\d/i,CARR=/\bcarried\s+(?:to|forward|down|over)\b|^\s*(?:sub-?\s?)?total\b.*\b(?:taken|carried|to)\b|\b(?:brought forward|to collection|to (?:general )?summary)\b|^collections?\b|^sub-?\s?total\b/i;
+ const names=new Set(),seen=new Set(),heads=new Set();let run=0,cnt=0,pend=[],lst=0,ln=0,cur=null,stated=null,pages=0,lastTot=null,lastH='',lastBill='';const open=[],sumA=[],big=new Set();let lists=0,again=null;
+ const isSeen=a=>seen.has(Math.round(a))||seen.has(Math.round(a)-1)||seen.has(Math.round(a)+1);
+ const tot=(r,k)=>{const a=num(r.amount);r.k=k;const n=bqN(r.desc);if(n.length>3&&!CODE.test(r.desc)&&!FROM.test(r.desc)&&!CARR.test(r.desc)&&!/^total/i.test(r.desc))names.add(n);
+  if(k==='page'){r.calc=run;r.n=cnt;pend.push(a);pages++;lst=ln=0;open.push({a,d:r.desc,S:r.S,h:lastBill||r.S})}
+  else if(k==='list'){lst+=a;ln++;lists++;const i=open.findIndex(o=>!o.done&&near(o.a,a));if(i>=0)open[i].done=1}
+  else{r.calc=ln?lst:pend.reduce((x,y)=>x+y,0);if(!ln)open.forEach(o=>{if(o.S===r.S)o.done=1});pend=[a];lst=ln=0;open.push({a,d:r.desc,S:r.S,h:lastBill||r.S})}
+  if(k!=='list'&&a>0){seen.add(Math.round(a));lastTot=a}run=cnt=0};
+ R.forEach((r,ix)=>{if(r.S!==cur){cur=r.S;run=cnt=lst=ln=0;pend=[];heads.clear();lastH=lastBill=''}
+  if(skip(r.S)){r.k='skip';return}const d=r.desc,a=r.amount==null?null:num(r.amount);
+  if(isSum(r.S)&&sumOK){if(a!=null&&/contingenc/i.test(d)&&r.rate==null){r.qty=null;r.unit='';return}
+   if(a!=null){if(/total|general summary|cover sheet|tender|bid amount/i.test(d)&&a>0)stated=a;else{const n=bqN(d);if(n.length>3){names.add(n);big.add(n)}if(a>0)sumA.push(a)}}r.k='sum';return}
+  if(text(r)){heads.add(bqN(d));lastH=d;if(d.length<70&&/^[^a-z]{4}/.test(d)&&!HD(r))lastBill=d;return}
+  if(!d&&!r.ref&&!r.unit&&!r.rate&&!a){r.k='blank';return}
+  if(a==null||r.rate!=null||r.unit||/contingenc/i.test(d)&&!CARR.test(d)){if(a!=null||r.qty!=null&&r.rate!=null){run+=a!=null&&a>0?a:num(r.qty)*num(r.rate);cnt++}return}
+  // an amount with no rate and no unit: a lump sum, or money that has already been counted?
+  const code=CODE.test(d)||FROM.test(d),carr=CARR.test(d),up=!!d&&!r.ref&&d===d.toUpperCase()&&/[A-Z]{3}/.test(d),tl=!carr&&/^total\b|grand total|total (?:estimated )?(?:cost|sum)|tender sum/i.test(d),nm=!r.ref&&(heads.has(bqN(d))||names.has(bqN(d)))&&bqN(d).length>3,label=code||carr||up||nm||!d;
+  if(a===0){if(label)r.k='list';else r.amount=null;return}
+  if(tl&&!cnt&&ln&&a>0){stated=a;r.k='sum';return}
+  if(tl&&!cnt&&isSeen(a)){again=a;return tot(r,'list')}
+  if(!cnt&&code&&open.some(o=>!o.done&&o.S===r.S&&near(o.a,a)))return tot(r,'list');
+  if(!cnt&&ln&&(up||nm)&&!isSeen(a)&&Math.abs(a-lst)>lst*.1){const o=open.filter(o=>!o.done&&o.S===r.S&&bqN(o.d)===bqN(d)).pop();if(o){o.done=1;r.was=o.a}if(o||a<lst)return tot(r,'list')}
+  if(!cnt&&!tl&&!carr&&(ln>1&&label&&near(a,lst)))return tot(r,'group');
+  if(!cnt&&!carr&&!tl&&(code||a>0&&isSeen(a)&&(label&&(!up||nm)||!r.ref&&(ln||/summary|collection/i.test(lastH)))))return tot(r,'list');
+  if(label||tl){
+   // capitals alone are not proof of a total: a lump sum can equal the lines above it
+   if(up&&!nm&&!code&&!carr&&!tl){const nx=R.slice(ix+1).find(x=>x.desc||x.amount!=null);if(cnt<2||r.qty==null&&nx&&nx.S===r.S&&nx.amount!=null&&!isSeen(num(nx.amount))){run+=a;cnt++;return}}
+   if(cnt&&near(a,run))return tot(r,'page');
+   if(cnt&&!tl&&pend.length&&near(a,run+pend.reduce((x,y)=>x+y,0))){pend.push(run);ln=0;return tot(r,'group')}
+   if(cnt&&ln&&!tl&&near(a,run+lst)){lst+=run;return tot(r,'group')}
+   if(cnt&&(code||carr))return tot(r,'page');
+   if(!cnt&&ln>1&&near(a,lst))return tot(r,'group');
+
+   if(!cnt&&(carr||pend.length&&near(a,pend.reduce((x,y)=>x+y,0))))return tot(r,'group');
+   if(!cnt&&ln&&(up||nm))return tot(r,'group');
+   if(!tl&&cnt&&((up||nm)&&(r.qty!=null||nm)||!d&&Math.abs(a-run)<run*.25))return tot(r,'page')}
+  if(tl){if(a>0){stated=a}r.k='sum';return}
+  if(a>0){run+=a;cnt++}});
+ // page furniture: the same words again and again beside the column headings
+ const T=R.filter(r=>r.k!=='skip'&&(r.desc||r.k)),rep=new Map(),hdr=T.map((r,i)=>HD(r)?i:-1).filter(i=>i>=0);
+ T.forEach((r,i)=>{if(!text(r)||HD(r)||r.k)return;const b=hdr.some(h=>i>=h-2&&i<h),f=hdr.some(h=>i>h&&i<=h+3),key=r.S+'|'+r.desc.toUpperCase(),o=rep.get(key)||{n:0,b:0,f:0,L:[]};o.n++;if(b)o.b++;else if(f)o.f++;o.L.push(r);rep.set(key,o)});
+ rep.forEach(o=>{if(!names.has(bqN(o.L[0].desc))&&o.n>=3&&o.b+o.f>=o.n*.7)o.L.forEach((r,i)=>{if(o.b>=o.f&&!i)r.top=1;else r.k='furn'})});
+ // lines the typist wrapped onto a second row
+ const out=[];let prev=null;const low=s=>/^[a-z(]/.test(s)&&!/^\(?[a-z0-9ivx]{1,3}[).]/i.test(s);
+ R.forEach(r=>{if(r.k==='skip'||r.k==='furn'||r.k==='blank'||HD(r))return;if(r.k){prev=null;out.push(r);return}
+  if(!r.desc&&!r.unit&&r.qty==null&&r.rate==null&&r.amount==null)return;
+  const raw=r.desc,t=text(r),p=prev&&prev.S===r.S?prev:null;
+  if(p&&!r.ref&&t&&low(raw)&&p.w>=30&&!/[:.;]$/.test(p.raw)){p.desc+=' '+raw;p.raw=raw;p.w=Math.max(raw.length,30);return}
+  if(p&&!r.ref&&!t&&r.unit&&text(p)&&p.ref&&!p.top){r.ref=p.ref;r.d0=r.desc;r.desc=(p.desc.replace(/([a-z])-$/,'$1-')+(/[a-z]-$/.test(p.desc)?'':' ')+r.desc).trim();out.splice(out.indexOf(p),1)}
+  else if(p&&!t&&low(raw)&&text(p)&&!p.ref&&!p.top&&p.w>=45&&!/[:.;]$/.test(p.raw)){r.d0=r.desc;r.desc=p.desc+' '+raw;out.splice(out.indexOf(p),1)}
+  if(r.d0==null)r.d0=raw;r.raw=raw;r.w=raw.length;prev=r;out.push(r)});
+ // headings that open a bill: the names listed in the collection or the summary, and the title at the top of each page
+ const pg=new Map(),hit=new Map();R.forEach(r=>{if(HD(r))pg.set(r.S,(pg.get(r.S)||0)+1)});let S0=null,top=false,lock=false;
+ const cand=r=>!r.k&&!r.top&&text(r)&&!r.ref&&r.desc.length<=70&&/^[^a-z]*[A-Z]{3}/.test(r.desc)&&bqN(r.desc).length>3&&!/^project\b/i.test(r.desc),nmS=new Set(),known=h=>names.has(h)?h:[...names].find(n=>n.length>=10&&h.startsWith(n));
+ const live=new Set(out);R.forEach(r=>{if(r.S!==S0){S0=r.S;top=true;lock=false}if(HD(r)){top=true;lock=false;return}if(r.k&&r.k!=='furn')lock=false;if(!live.has(r)||r.k||r.top)return;
+  const h=bqN(r.desc);const nm=cand(r)&&known(h);if(cand(r)&&!lock&&(nm||top&&pg.get(r.S)>1&&!/^(?:collection|summary|general summary)$/i.test(r.desc))){r.bill=nm||h;if(nm){r.nm=1;nmS.add(r.S);if(!big.has(nm))lock=true}const s=hit.get(r.S)||new Set();s.add(h);hit.set(r.S,s)}top=false});
+ // "Substructure Carried to Collection": the total line names its page
+ let b0=null;out.forEach(r=>{if(r.bill&&!b0)b0=r;if(r.k!=='page')return;const m=r.desc.match(/^([A-Za-z][A-Za-z &,\/\-]{4,50}?)\s+(?:total\s+)?carried\b/i),n=m&&!/total/i.test(m[1])&&known(bqN(m[1]));if(n&&b0&&!b0.nm&&b0.S===r.S){b0.bill=n;b0.nm=1;b0.as=m[1].trim().toUpperCase();nmS.add(r.S)}b0=null});
+ // the printed page number, and the bill's name repeated beside its total, are not part of the work
+ let cb='';for(let i=0;i<out.length;i++){const r=out[i];if(r.bill)cb=r.bill;const nx=out[i+1];if(!r.k&&!r.bill&&text(r)&&!r.ref&&(CODE.test(r.desc)||nx&&nx.k==='page'&&nx.S===r.S&&r.desc.length<45&&(known(bqN(r.desc))||bqN(r.desc)===cb||cb.startsWith(bqN(r.desc)))))r.drop=1}
+ out.forEach(r=>{r.byName=nmS.has(r.S)&&((hit.get(r.S)||new Set()).size>1||pg.get(r.S)>1)});
+ let last=null;const Z=out.filter(r=>!r.drop).map(r=>{const o={ref:r.ref,desc:r.desc,unit:r.unit,qty:r.qty,rate:r.rate,amount:r.amount};if(r.d0!=null&&r.d0!==r.desc)o.d0=r.d0;['k','bill','nm','byName','top','calc','n','was','as'].forEach(k=>{if(r[k])o[k]=r[k]});if(r.S!==last){last=r.S;if(r.S)o.sh=r.S}return o});
+ Z.tidy=true;sumA.forEach(a=>{const o=open.find(o=>!o.done&&near(o.a,a));if(o)o.done=1});Z.lost=lists||sumA.length?open.filter(o=>!o.done&&o.a>0&&!(stated!=null&&(near(o.a,stated)||/^total\b/i.test(o.d)&&o.a>stated*.5))):[];if(Z.lost.length>open.length/4)Z.lost=[];Z.stated=stated!=null?stated:again!=null?again:pages===1?lastTot:null;return Z}
+const IMPV=5;// version of the BQ reader — raise it whenever the reading rules improve
 const sigOf=e=>{const t=JSON.stringify(e.sections.map(s=>[s.name,s.items.map(i=>[i.desc,i.unit,i.qty,i.rate,i.asm,i.kind])]));let h=5381;for(let i=0;i<t.length;i++)h=(h*33+t.charCodeAt(i))|0;return h};
-function importCore(e,rows,name){let stated=null,fixes=[],inSum=false;const before=e.mk.contMode==='sum'?num(e.mk.contSum):0;
- {let sec=null,n=0,priced=0,run=0,runAll=0;let shn='';const ensure=()=>{if(!sec){sec={id:uid(),name:shn||'Imported bill',items:[],imp:true};e.sections.push(sec)}};
+function importCore(e,raw,name){const rows=bqTidy(raw);let stated=null,fixes=[],inSum=false;const before=e.mk.contMode==='sum'?num(e.mk.contSum):0;
+ {let sec=null,n=0,priced=0,run=0,runAll=0;let shn='';const ensure=()=>{if(!sec){sec={id:uid(),name:shn||'Imported bill',items:[],imp:true,shn};e.sections.push(sec)}};
+ const old=new Set(e.sections);
  for(let r of rows){const d=String(r.desc||'').trim();if(r.sh){sec=null;shn=r.sh;inSum=false;run=runAll=0}
+  if(r.k){run=0;inSum=false;continue}
+  if(r.bill&&r.byName){inSum=false;if(!sec||sec.bn!==r.bill){sec={id:uid(),name:r.as||d,items:r.as?[{id:uid(),ref:'',desc:d,hd:true}]:[],imp:true,bn:r.bill,nm:r.nm,shn};e.sections.push(sec)}continue}
   if(/^(item|description|qty|unit|rate|amount|\$)$/i.test(d)||(/^description$/i.test(d)&&!r.amount))continue;
   if(/^(?:sub-?\s?)?total\b.*\b(?:taken|carried|to)\b/i.test(d)){run=0;continue}
   if(/total (estimated )?(cost|sum)|^total\b|grand total|tender sum/i.test(d)){if(r.amount!=null)stated=r.amount;continue}
@@ -2517,18 +2603,28 @@ function importCore(e,rows,name){let stated=null,fixes=[],inSum=false;const befo
   if(r.amount!=null&&r.qty==null&&r.rate==null&&!r.unit&&(!d||/^preliminary items$/i.test(d))&&run>0&&(Math.abs(r.amount-run)<1||Math.abs(r.amount-runAll)<1)){run=0;continue}
   if(r.rate==null&&r.amount==null&&!r.unit&&r.qty!=null){r={...r,qty:null}}
   const hasN=r.qty!=null||r.rate!=null||r.amount!=null;
-  if(!hasN&&!r.unit){if(!d)continue;inSum=false;if(d.length<=60&&(d===d.toUpperCase()||/^(bill|section|part|element)\b/i.test(d))){sec={id:uid(),name:d,items:[],imp:true};e.sections.push(sec);continue}ensure();sec.items.push({id:uid(),ref:r.ref,desc:d,hd:true});continue}
-  if(!hasN)continue;ensure();let q=r.qty,rate=r.rate,amt=r.amount,unit=r.unit||'';const ps=/\bp\.?\s?s\.?\b|provisional|p\/sum/i.test(unit+' '+d);
+  if(!hasN&&!r.unit){if(!d)continue;inSum=false;if(!r.top&&!r.byName&&d.length<=60&&(d===d.toUpperCase()||/^(bill|section|part|element)\b/i.test(d))){sec={id:uid(),name:d,items:[],imp:true,shn};e.sections.push(sec);continue}ensure();sec.items.push({id:uid(),ref:r.ref,desc:d,hd:true});continue}
+  if(!hasN)continue;ensure();let q=r.qty,rate=r.rate,amt=r.amount,unit=r.unit||'';const ps=/\bp\.?\s?s\.?\b|provisional|p\/sum/i.test(unit+' '+(r.d0??d));
   if(/^p\.?\s?s\.?$|p\/sum/i.test(unit))unit='sum';
   if(amt!=null&&amt>0){if(!q){q=1;if(!unit||/^(sum|item|ls|l\.s\.)$/i.test(unit))unit=unit||'sum';rate=amt}
    else if(rate==null||Math.abs(q*rate-amt)>Math.max(1,amt*.0005)){if(rate!=null)fixes.push(`${d.slice(0,60)}: ${qf(q)} × ${money(rate)} = ${money(q*rate)}, BQ shows ${money(amt)}`);rate=amt/q}}
   else if(rate!=null&&!q&&/sum|item/i.test(unit)){q=1}
   if(rate!=null||amt!=null)priced++;
   const it=newItem({ref:r.ref,desc:d||'(no description)',unit,qty:q||0,rate:rnd(rate||0,2)});if(ps)it.kind='ps';sec.items.push(it);n++;const v=num(it.qty)*num(it.rate);run+=v;runAll+=v}
- moveCont(e);
+ if(stated==null)stated=rows.stated;
+ tidySecs(e,old);
+ moveCont(e);e.sections=e.sections.filter(s=>old.has(s)||s.items.some(i=>!i.hd));
  // a priced bill already carries its overheads, profit and tax — don't add ours on top
  if(n&&priced/n>=.6){['prel','oh','prof','bond','gct'].forEach(k=>e.mk[k]=0);if(e.mk.contMode!=='sum')e.mk.cont=0}
- const cont=(e.mk.contMode==='sum'?num(e.mk.contSum):0)-before;e.importSrc={name:name||'',rows:rows.map(r=>Object.fromEntries(Object.entries(r).filter(([,v])=>v!==''&&v!=null))),v:IMPV,at:Date.now(),cont};e.importSig=sigOf(e);return{n,priced,stated,fixes}}}
+ const cont=(e.mk.contMode==='sum'?num(e.mk.contSum):0)-before;e.importSrc={name:name||'',rows:raw.map(r=>Object.fromEntries(Object.entries(r).filter(([,v])=>v!==''&&v!=null))),v:IMPV,at:Date.now(),cont};e.importSig=sigOf(e);return{n,priced,stated,fixes}}}
+// Headings with nothing under them join the bill that follows; bills of the same name on different sheets take the sheet's name
+function tidySecs(e,old){const out=[];let hold=null;e.sections.forEach(s=>{if(old.has(s)){out.push(s);return}const w=s.items.some(i=>!i.hd);
+  if(hold&&hold.shn!==s.shn)hold=null;
+  if(!w){if(hold){hold.items.push({id:uid(),ref:'',desc:s.name,hd:true},...s.items);if(s.nm){const n=hold.name;hold.bn=s.bn;hold.name=s.name;hold.nm=1;const h=hold.items.find(i=>i.hd&&i.desc===s.name);if(h)h.desc=n}}else hold=s;return}
+  if(hold){const own=!!s.nm,a=own?hold.name:s.name;s.items=[...hold.items,...(s.name===hold.name?[]:[{id:uid(),ref:'',desc:a,hd:true}]),...s.items];if(!own){s.name=hold.name;s.bn=hold.bn;s.nm=hold.nm}hold=null}
+  const p=out[out.length-1];if(p&&!old.has(p)&&p.shn===s.shn&&(p.name.toUpperCase()===s.name.toUpperCase()||p.bn&&p.bn===s.bn))p.items.push(...s.items.filter((i,n)=>!(i.hd&&n<4&&p.items.some(j=>j.hd&&j.desc===i.desc))));else out.push(s)});
+ const by={};out.forEach(s=>{if(!old.has(s)){(by[s.name.toUpperCase()]=by[s.name.toUpperCase()]||new Set()).add(s.shn||'')}});
+ out.forEach(s=>{if(old.has(s))return;if(by[s.name.toUpperCase()].size>1&&s.shn&&s.shn!==s.name)s.name=s.shn+' — '+s.name;delete s.shn;delete s.bn;delete s.nm});e.sections=out}
 // Redo an import from the stored rows with the current reader (replaces only the bills that came from the import)
 function reimport(e){const S=e.importSrc;if(!S)return null;e.sections=e.sections.filter(s=>!s.imp);if(num(S.cont)&&e.mk.contMode==='sum')e.mk.contSum=rnd(num(e.mk.contSum)-num(S.cont),2);return importCore(e,S.rows,S.name)}
 /* GIRDER quantities: the quantities CSV or the project summary JSON exported from GIRDER */
@@ -2610,7 +2706,7 @@ function importReport(I){const e=est(),c=calc(e);
   ${I.priced/I.n>=.6?`<p>This is a <b>priced</b> bill, so TALLYMARK set preliminaries %, overheads, profit, bonds and GCT to <b>0</b> — the rates already include them. Change them on the Summary if this bill needs GCT added.</p>`:''}
   <table class="mt"><tbody><tr><td>Total of the bills as imported</td><td class="num"><b>${J(c.direct+c.ps)}</b></td></tr>${c.cont?`<tr><td>${contLbl(e)} (moved to the Summary)</td><td class="num">${J(c.cont)}</td></tr>`:''}<tr><td><b>TALLYMARK total</b></td><td class="num"><b>${J(c.total)}</b></td></tr>
   ${I.stated!=null?`<tr><td>Total printed on the BQ</td><td class="num">${J(I.stated)}</td></tr><tr><td>Difference</td><td class="num" style="color:${Math.abs(c.total-I.stated)<1?'var(--acc)':'#b45309'}"><b>${Math.abs(c.total-I.stated)<1?'none ✓':J(c.total-I.stated)}</b></td></tr>`:''}</tbody></table>
-  ${(()=>{const A=bqAudit(e.importSrc&&e.importSrc.rows);const n=A.lineErr.length+A.pageErr.length+A.sumErr.length+(A.total&&!A.total.ok?1:0);return `<p style="margin:10px 0 0"><b>Arithmetic of the BQ as printed:</b> ${n?`<span style="color:#b91c1c">${n} problem${n===1?'':'s'} found</span> — see <b>Check contractor’s BQ</b> in the bill toolbar.`:'<span style="color:var(--acc)">every line, page total and the summary add up ✓</span>'}</p>`})()}
+  ${(()=>{const A=bqAudit(e.importSrc&&e.importSrc.rows);const n=A.lineErr.length+A.pageErr.length+A.sumErr.length+A.lost.length||(A.total&&!A.total.ok?1:0);return `<p style="margin:10px 0 0"><b>Arithmetic of the BQ as printed:</b> ${n?`<span style="color:#b91c1c">${n} problem${n===1?'':'s'} found</span> — see <b>Check contractor’s BQ</b> in the bill toolbar.`:'<span style="color:var(--acc)">every line, page total and the summary add up ✓</span>'}</p>`})()}
   ${I.fixes&&I.fixes.length?`<p style="color:#b45309;margin-bottom:4px"><b>${I.fixes.length} line${I.fixes.length===1?'':'s'} where quantity × rate didn’t equal the amount printed</b> — brought in at the printed amount:</p><ul style="font-size:13px;margin-top:0">${I.fixes.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`),80)}
 /* Rate sheets. Any layout: several tables, each with its own headings and columns, lists side by side, and prices given as a range */
 const SHN=/^\(?(?:j?\$|jmd)?\s*[\d,]+(?:\.\d+)?\)?(?:\s*(?:-|–|to)\s*(?:j?\$|jmd)?\s*[\d,]+(?:\.\d+)?)?(?:\s*(?:\/|per )\s*[a-z.\d ]{1,8})?$/i,shN=s=>/\d/.test(s)&&SHN.test(String(s).trim());
@@ -3778,7 +3874,7 @@ function tabsHTML(e){if(!['sv','ws','sum','sc','tk','rs','td','rcx','tn'].includ
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-tabmenu]'))setTimeout(()=>document.body.classList.add('navopen'),0)});
 
 /* ---------- self-update (hosted copy checks for a newer version) ---------- */
-const APPVER='20261227210144';let UPD=null;
+const APPVER='20261228161000';let UPD=null;
 async function checkUpdate(){const DT=!!window.tallymarkDesktop;if(!STANDALONE||!(DT||/^https?:$/.test(location.protocol))||UPD)return;
  try{const r=await fetch(DT?'https://raw.githubusercontent.com/fabianhotshotslewis-jpg/Tallymark-/main/index.html?t='+Date.now():location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(new RegExp('const APP'+'VER=.([0-9]+).'));
   if(m&&m[1]!==APPVER&&m[1]!=='dev'&&!(DT&&m[1]<APPVER)){UPD=m[1];if(!DT&&document.hidden&&!CUR){location.replace(location.pathname+'?v='+UPD);return}
@@ -3826,7 +3922,7 @@ function tnCheck(e){const t=tnOf(e),c=coF(),B=LIB.brand||{},R=[],bad=(m,go)=>R.p
  if(on('auth')&&!own('auth')&&c.sigDir==='no'&&(!c.dirName||!c.dirPos))bad('The person signing is not a director. Add the director who authorises them.','co');if(!c.sigDir&&c.sigName)bad('Company file: say whether the person signing is a director.','co');
  t.need.filter(n=>n.on&&!TNNEED.slice(0,3).concat(TNNEED.slice(4,7),[TNNEED[8],TNNEED[9]]).some(x=>x[0]===n.k)&&!n.files.length).forEach(n=>bad(`${n.l||'A document'}: nothing attached.`));
  const L=tnLots(e);L.forEach(x=>{const w=L.length>1?x.name+': ':'',k=calc(x);if(!(k.total>0))return bad(w+'the bill has no total.','ws');if(k.unpriced)bad(`${w}${k.unpriced} item${k.unpriced>1?'s have':' has'} no price.`,'ws');if(x.mode==='qs')warn(w+'this is set as a QS pre-tender estimate, so the printed bill will say “Estimate”. Change the Mode on the Summary for a bid.','sum');
-  if(x.importSrc&&!own('bq')){const A=bqAudit(x.importSrc.rows),n=A.lineErr.length+A.pageErr.length+A.sumErr.length+(A.total&&!A.total.ok?1:0);if(n)warn(`${w}the imported BQ had ${n} arithmetic error${n>1?'s':''}. Open Check contractor’s BQ to see them.`,'rcx')}
+  if(x.importSrc&&!own('bq')){const A=bqAudit(x.importSrc.rows),n=A.lineErr.length+A.pageErr.length+A.sumErr.length+A.lost.length||(A.total&&!A.total.ok?1:0);if(n)warn(`${w}the imported BQ had ${n} arithmetic error${n>1?'s':''}. Open Check contractor’s BQ to see them.`,'rcx')}
   const refs={};k.items.forEach(({it,s,r})=>{const d=String(it.desc||'');if(/\d\.\d/.test(it.ref||'')){const q=s.id+it.ref;refs[q]=(refs[q]||0)+1;if(refs[q]===2)warn(`${w}item ${it.ref} is used twice in ${s.name}.`,'ws')}
    if(it.kind==='ps'){const m=d.match(/\bsum\b[^$]{0,30}\$\s*([\d,]+(?:\.\d+)?)/i);if(m&&Math.abs(num(m[1].replace(/,/g,''))-r.T*(num(it.qty)||1))>1)bad(`${w}provisional sum “${d.slice(0,60)}” says $${m[1]} in words but is priced at $${money(r.T*(num(it.qty)||1))}.`,'ws')}
    if(/^m(3|³)$/i.test(it.unit||'')&&/membrane|paint|render|tiling|tiles|screed|plaster/i.test(d))warn(`${w}“${d.slice(0,60)}” is measured in m³. Check the unit.`,'ws')});
@@ -4009,7 +4105,7 @@ const HELP=[
 ['Building the bill of quantities',`<ul><li><b>On a phone</b>, each item is a card: description on top, then quantity, unit and rate, with the amount below. Tap <b>⋯</b> on a card, a heading or a section to edit, add a line, move or delete. <b>More</b> at the top holds Undo, Import, Export and the other tools.</li><li><b>Add section</b> (green button at the top of the bill) creates a new bill at the bottom, e.g. after Preliminaries add Substructure. It jumps there with the name selected — just type the new name. Click a section’s title to rename it; use ↑ ↓ to reorder, ▾ to fold it away, × to delete it.</li><li><b>Add item</b> adds a line at the end of the bill; the <b>+</b> on any line or heading inserts a new line straight below it (item letters run on in order). Type the description, quantity and unit straight into the row.</li><li><b>Edit</b> on a row opens the item’s details — how it is priced and where its quantity comes from (see the next topic).</li><li><b>Filter items</b> finds lines by description. <b>Undo</b> (or Ctrl+Z) reverses the last change.</li><li>The black pill at the top shows the net total. The bar along the bottom splits it into labour, materials, plant and subcontract.</li><li>The <b>Mix</b> bar on each row shows that rate’s labour / materials / plant / subcontract split.</li></ul>`],
 ['Pricing an item (Edit)',`<p><b>How it’s priced</b></p><ul><li><b>Rate build-up</b> — pick a build-up from your Cost library (e.g. “Concrete 1:2:4 in strip footings”). The rate updates whenever your resource prices change.</li><li><b>Manual rate</b> — type a rate and say how it splits between labour, materials, plant and subcontract.</li><li>A row showing <b>Missing build-up</b> has no rate yet.</li></ul><p><b>Where the quantity comes from</b></p><ul><li><b>Direct</b> — you type it.</li><li><b>Dimension sheet</b> — add dimension lines (times × length × width × height); they are added up for you, like a QS dim paper.</li><li><b>Takeoff</b> — the quantity comes from measurements on a drawing (see Takeoff).</li></ul><p><b>Type of item</b>: <b>Measured work</b>, <b>Provisional sum</b> or <b>PC sum</b> (with its % for profit &amp; attendance). Provisional and PC sums are kept out of overheads and profit.</p>`],
 ['Auto-price, Market column and RateCheck',`<ul><li><b>Auto-price</b> tries each unpriced item in this order: contractors’ submitted rates in your Rate bank (the middle of them, or a single one when it matches closely), then a price list you uploaded, then your rate build-ups. On supply-only lines the price list comes first. List prices and contractors’ rates go in as they are, with no overheads or profit added. That is the <b>QS / client</b> side. On a <b>Contractor</b> estimate your own build-ups come first, list prices are used only on supply-only lines, other jobs’ rates have the markup taken out, and the Summary adds your overheads and profit to all of it. A results window lists what it priced and what it couldn’t, and why. Always look over the matches. Lump sums (unit <i>sum</i> or <i>item</i>, e.g. preliminaries) are never guessed — type your amount straight into the <b>Rate</b> box.</li><li>The <b>Market</b> column shows the middle (median) of the real rates in your Rate bank for similar items, brought up to today’s prices. Use it to spot rates that are too high or too low.</li><li><b>Check a rate</b> / <b>RateCheck</b>: type a description, unit and a contractor’s rate. TALLYMARK compares it with your Rate bank and build-ups (allowing for normal contractor overheads and profit) and tells you whether it looks fair, high or low.</li></ul>`],
-['Importing a BQ from Excel',`<ul><li>Hidden sheets and dimension sheets in the workbook are left out, because they are working papers and not part of the bill.</li><li>In the bill: <b>Import BQ</b> reads an Excel <b>or PDF</b> bill (GOJ or contractor layout) into sections and items. For a <b>priced</b> bill the printed amounts are kept exactly: lump sums, amount-only lines and lines where quantity × rate doesn’t match are brought in at the printed amount, contingency goes to the Summary, and TALLYMARK’s own markups and GCT are set to 0. A window then compares TALLYMARK’s total with the total printed on the BQ. Scanned PDFs (pictures of pages) can’t be read — use the Excel version.</li><li>TALLYMARK keeps a copy of what it read from your file. When the BQ reader is improved in an update, an imported bill you haven’t changed is <b>re-read automatically</b> the next time you open the app. If you have changed it, a notice offers <b>Re-read</b> instead (the <b>Re-read import</b> button in the bill toolbar does the same any time).</li><li>In the Rate bank: <b>Import priced BQ / claim</b> pulls the <i>rates</i> out of a priced bill so they can be reused as market evidence.</li></ul>`],
+['Importing a BQ from Excel',`<ul><li>Hidden sheets and dimension sheets in the workbook are left out, because they are working papers and not part of the bill.</li><li>In the bill: <b>Import BQ</b> reads an Excel <b>or PDF</b> bill (GOJ or contractor layout) into sections and items. For a <b>priced</b> bill the printed amounts are kept exactly: lump sums, amount-only lines and lines where quantity × rate doesn’t match are brought in at the printed amount, contingency goes to the Summary, and TALLYMARK’s own markups and GCT are set to 0. Page totals, collections and summaries are recognised and left out, whether they are labelled “Carried to Collection”, “BQ5”, with the name of the bill, or not labelled at all, and headings repeated at the top of every page appear once. The bills take their names from the BQ’s own collection or summary. This is the same whether the estimate is set to Client or Contractor. A window then compares TALLYMARK’s total with the total printed on the BQ. Scanned PDFs (pictures of pages) can’t be read — use the Excel version.</li><li><b>Check contractor’s BQ</b> also lists any page total that was never carried forward to the collection or summary.</li><li>TALLYMARK keeps a copy of what it read from your file. When the BQ reader is improved in an update, an imported bill you haven’t changed is <b>re-read automatically</b> the next time you open the app. If you have changed it, a notice offers <b>Re-read</b> instead (the <b>Re-read import</b> button in the bill toolbar does the same any time).</li><li>In the Rate bank: <b>Import priced BQ / claim</b> pulls the <i>rates</i> out of a priced bill so they can be reused as market evidence.</li></ul>`],
 ['Alternatives (design changes and options)',`<p>On a section, click <b>Make alternative</b>. Choose whether it <b>replaces</b> that bill if chosen (e.g. concrete roof instead of zinc) or is an <b>extra option</b> on top (e.g. add a covered walkway). Price it like any bill. Switch it in or out at any time — the Summary and printed bills show exactly what it adds or omits.</p>`],
 ['Takeoff — measuring from drawings',`<ol><li>Open the <b>Takeoff</b> screen and click <b>Add drawing</b> (PDF or picture). Use ‹ › to change pages and <b>Fit</b> to see the whole sheet.</li><li><b>Scale:</b> on a PDF exported from CAD, TALLYMARK reads the scale printed on the sheet (e.g. “SCALE 1:100”) and sets it for that page; where a sheet shows several scales, the one used most is taken and the others are named. Check it against one known dimension. Otherwise <b>Calibrate</b> the page: click two points whose real distance you know (e.g. a dimensioned wall) and type that length.</li><li><b>Snap:</b> on a CAD PDF your clicks lock onto the drawing’s own line ends (orange square) and lines (orange cross), so lengths and areas follow the walls exactly. <b>Snap on / off</b> switches it; holding Shift keeps a line straight instead.</li><li><b>Room:</b> click inside a room and TALLYMARK finds its walls and measures the floor area; the perimeter (for skirting, or wall finishes × height) goes in the name. Room names and labels inside the room are ignored on CAD PDFs. If the room has an opening with no door drawn, it can’t be closed — trace it with Area, or draw a short Length across the opening first. Works on scans too, where clean lines give the best result.</li><li>Measure with <b>Length</b>, <b>Area</b>, <b>Count</b> or <b>Wall</b> (wall length × height, minus doors and windows). Click points on the drawing, then <b>Finish (Enter)</b>; <b>Cancel (Esc)</b> abandons it.</li><li><b>Auto-count</b>: draw a box around one symbol (e.g. a light fitting) and TALLYMARK finds the matching ones.</li><li>Link each measurement to a bill item so its quantity follows the drawing.</li><li>New drawing revision? <b>Compare revision</b> lays the new one over the old and highlights what changed.</li></ol><p>Drawings are saved on the computer they were added on. To also keep them in the cloud, run the drawing-storage SQL once (Settings → Cloud &amp; data).</p>`],
 ['Summary — markups, totals and revisions',`<ul><li><b>Project</b>: floor area (gives cost per m²), <b>contract duration</b> in weeks (used for the cash-flow forecast), and the mode.</li><li><b>Markups</b>: preliminaries %, overheads %, profit %, contingency %, bonds &amp; insurance %, GCT %. <b>General contingency</b> is added to the project cost on its own line — never put it in the bill as an item. Choose <b>Sum (J$)</b> for a plain amount or <b>% of cost</b>. New estimates start at the % in <b>Settings → Defaults</b>. They are applied in that order. Contractor profit is normally 20–35% <i>after</i> all costs are worked out.</li><li><b>What-if prices</b>: raise or lower labour, materials, plant or subcontract by a % to test the effect.</li><li><b>Cash-flow forecast</b>: month-by-month spend (needs the duration).</li><li><b>Save revision</b> keeps a snapshot so you can see how the price moved. <b>Freeze pricing</b> locks the rates so later Cost library changes don’t alter this estimate.</li></ul>`],
